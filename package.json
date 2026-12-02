@@ -1,0 +1,34 @@
+{
+  "name": "game-test",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Excel-driven automated testing for Stake Engine canvas games",
+  "scripts": {
+    "auth": "playwright test -c playwright.auth.config.ts",
+    "pretest": "node scripts/export-vocab.cjs --soft",
+    "test": "playwright test",
+    "preexcel": "node scripts/export-vocab.cjs --soft",
+    "excel": "playwright test",
+    "preexcel:headed": "node scripts/export-vocab.cjs --soft",
+    "excel:headed": "playwright test --headed",
+    "excel:list": "playwright test --list --reporter=list",
+    "excel:report": "node scripts/open-latest-report.cjs",
+    "inspect": "playwright test -c playwright.inspect.config.ts",
+    "workbook:create": "node scripts/create-workbook.cjs",
+    "workbook:enhance": "node scripts/enhance-workbook.cjs && node scripts/export-vocab.cjs && node scripts/make-template.cjs",
+    "vocab:export": "node scripts/export-vocab.cjs",
+    "typecheck": "tsc --noEmit",
+    "install:browsers": "playwright install firefox chromium webkit",
+    "workbook:template": "node scripts/make-template.cjs",
+    "suite": "node scripts/run-suite.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.0.0",
+    "dotenv": "^17.2.0",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

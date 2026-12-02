@@ -1,0 +1,38 @@
+# ---- dependencies
+node_modules/
+
+# ---- secrets: never commit
+# local overrides (copy .env.example to .env)
+.env
+.env.*
+!.env.example
+# Stake Engine login session (cookies) made by: npm run auth
+.auth/
+
+# ---- run output (large, per machine)
+results/
+test-results/
+test-results-excel/
+playwright-report/
+playwright-report-excel/
+blob-report/
+
+# ---- workbook copies made by the tools (the real workbook and its template are committed)
+test-data/backups/
+
+# ---- Office lock files, OS and editor files
+~$*
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# ---- Claude Code: per-machine settings
+.claude/settings.local.json
+
+# ---- logs
+*.log
+npm-debug.log*

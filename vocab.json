@@ -1,0 +1,2843 @@
+{
+  "schemaVersion": "1.1",
+  "generatedAt": "2026-12-01T08:40:23.643Z",
+  "generatedBy": "GameTest scripts/export-vocab.cjs",
+  "actions": [
+    {
+      "name": "OpenGame",
+      "description": "Opens the game from the Games sheet (Games list > Play Game, or direct link)",
+      "needs": "",
+      "example": "OpenGame"
+    },
+    {
+      "name": "HtmlSelect",
+      "description": "Studio page: opens a menu/dropdown (Target) and picks the option in Text. Use it to choose the game Screen",
+      "needs": "Target, Text",
+      "example": "HtmlSelect | Screen | Text Laptop | Assert screen | Value Laptop"
+    },
+    {
+      "name": "HtmlClick",
+      "description": "Studio page: clicks a button / link / menu item by its visible name",
+      "needs": "Target",
+      "example": "HtmlClick | Replay"
+    },
+    {
+      "name": "HtmlFill",
+      "description": "Studio page: types Text into an input",
+      "needs": "Target, Text",
+      "example": "HtmlFill | Search games | Text Sol"
+    },
+    {
+      "name": "PlayWindow",
+      "description": "Play window layout: Fullscreen, Normal, Sidebar or NoSidebar (clicks only if needed)",
+      "needs": "Target",
+      "example": "PlayWindow | Fullscreen | Assert playWindow | Value Fullscreen"
+    },
+    {
+      "name": "MouseClick",
+      "description": "Game: clicks the Target (or X/Y)",
+      "needs": "Target or X/Y",
+      "example": "MouseClick | plus"
+    },
+    {
+      "name": "DoubleClick",
+      "description": "Game: double-clicks the Target (or X/Y)",
+      "needs": "Target or X/Y",
+      "example": "DoubleClick | 50% | 50%"
+    },
+    {
+      "name": "Hover",
+      "description": "Game: moves the mouse onto the Target",
+      "needs": "Target or X/Y",
+      "example": "Hover | spin"
+    },
+    {
+      "name": "MouseDown",
+      "description": "Game: presses and holds the mouse button on the Target",
+      "needs": "Target or X/Y",
+      "example": "MouseDown | spin"
+    },
+    {
+      "name": "MouseUp",
+      "description": "Releases the mouse button",
+      "needs": "(Target optional)",
+      "example": "MouseUp"
+    },
+    {
+      "name": "Drag",
+      "description": "Game: drags from the Target by DeltaX / DeltaY pixels",
+      "needs": "Target or X/Y, DeltaX, DeltaY",
+      "example": "Drag | 50% | 70% | DeltaY -200"
+    },
+    {
+      "name": "Scroll",
+      "description": "Game: mouse wheel on the Target (DeltaY 120 = one notch down)",
+      "needs": "Target or X/Y, DeltaY",
+      "example": "Scroll | text:BET MENU | DeltaY 240"
+    },
+    {
+      "name": "KeyPress",
+      "description": "Presses a key",
+      "needs": "Key",
+      "example": "KeyPress | Key Space"
+    },
+    {
+      "name": "TypeText",
+      "description": "Types text",
+      "needs": "Text",
+      "example": "TypeText | Text hello"
+    },
+    {
+      "name": "Wait",
+      "description": "Waits DurationMs",
+      "needs": "DurationMs",
+      "example": "Wait | 1000"
+    },
+    {
+      "name": "WaitIdle",
+      "description": "Waits until the round/animation is finished (max DurationMs)",
+      "needs": "(DurationMs)",
+      "example": "WaitIdle"
+    },
+    {
+      "name": "Spin",
+      "description": "Presses spin and waits for the whole round (the round is recorded and checked against the win rules)",
+      "needs": "",
+      "example": "Spin | Assert serverBalance"
+    },
+    {
+      "name": "SpinMany",
+      "description": "Spins Text times; every round is checked against the Paytable / GameRules sheets (fails if one breaks a rule)",
+      "needs": "Text (number of spins)",
+      "example": "SpinMany | Text 50 | Assert winRules"
+    },
+    {
+      "name": "SpinUntil",
+      "description": "Spins until the Target condition happens (max Text spins, default 200); every round is checked",
+      "needs": "Target (condition), Text (max spins)",
+      "example": "SpinUntil | scatters=2 | Text 100 | Assert winRules"
+    },
+    {
+      "name": "BuyBonus",
+      "description": "Buys a bonus like QA (Buy Bonus > card > CONFIRM) and plays it to the end (press-anywhere screens, FIRE ...); the round is checked. Target = mode (draw, loaded_draw ...; empty = cheapest)",
+      "needs": "(Target mode)",
+      "example": "BuyBonus | draw | Assert winRules"
+    },
+    {
+      "name": "Replay",
+      "description": "Studio Replay menu: plays a stored round of the game again (Target = game mode as in the menu: base, draw ...; Text = event ID 0-150000, optionally @amount); the round is checked like a live one",
+      "needs": "Target (mode), Text (event or event@amount)",
+      "example": "Replay | base | Text 42@1 | Assert winRules"
+    },
+    {
+      "name": "SelectBet",
+      "description": "Opens the bet popup (if needed) and picks the amount in Text",
+      "needs": "Text",
+      "example": "SelectBet | Text 2.00"
+    },
+    {
+      "name": "SetTurbo",
+      "description": "Sets turbo to the level in Text",
+      "needs": "Text (1-3)",
+      "example": "SetTurbo | Text 3"
+    },
+    {
+      "name": "StartAutoplay",
+      "description": "Picks the autoplay count in Text and starts it",
+      "needs": "Text (10, 25, ... or ∞)",
+      "example": "StartAutoplay | Text 10"
+    },
+    {
+      "name": "Reload",
+      "description": "Reloads the game (e.g. during a spin) and waits for it",
+      "needs": "",
+      "example": "Reload"
+    },
+    {
+      "name": "Screenshot",
+      "description": "Only takes a screenshot",
+      "needs": "",
+      "example": "Screenshot | ScreenshotName 05-board.png"
+    },
+    {
+      "name": "Assert",
+      "description": "Only checks (no action)",
+      "needs": "Assert, Value",
+      "example": "Assert | BALANCE | 1000"
+    }
+  ],
+  "targets": {
+    "game": [
+      {
+        "name": "spin",
+        "description": "Game: spin button"
+      },
+      {
+        "name": "menu",
+        "description": "Game: hamburger (three lines) / cross"
+      },
+      {
+        "name": "buyBonus",
+        "description": "Game: BUY BONUS (DISABLE in ante mode)"
+      },
+      {
+        "name": "betValue",
+        "description": "Game: the bet amount (opens the bet popup)"
+      },
+      {
+        "name": "plus",
+        "description": "Game: bet +"
+      },
+      {
+        "name": "minus",
+        "description": "Game: bet −"
+      },
+      {
+        "name": "turbo",
+        "description": "Game: turbo (lightning) button"
+      },
+      {
+        "name": "autoplay",
+        "description": "Game: autoplay button"
+      },
+      {
+        "name": "text:BUY BONUS",
+        "description": "Game: any words drawn on the game, e.g. text:MUSIC, text:CONFIRM, text:CANCEL"
+      },
+      {
+        "name": "autoplay:25x",
+        "description": "Game: an option in the open autoplay popup (autoplay:∞ for infinite)"
+      },
+      {
+        "name": "bet:2.00",
+        "description": "Game: an option visible in the open bet popup (SelectBet is easier)"
+      },
+      {
+        "name": "(empty) + X/Y",
+        "description": "Game: pixels or % of the game area, e.g. X 50% Y 50% = centre. Use only when nothing above fits"
+      }
+    ],
+    "html": [
+      {
+        "name": "Screen",
+        "description": "Visible name of a studio button / menu item / link / tab / input (most common). Examples: Screen, Replay, Versions, Play Game, Close play modal, Search games"
+      },
+      {
+        "name": "role:button|Minimize",
+        "description": "Role + name, when the same name exists twice. Roles: button, menuitem, link, tab, option, checkbox, textbox"
+      },
+      {
+        "name": "text:Play Game",
+        "description": "Exact visible text"
+      },
+      {
+        "name": "label:Search games",
+        "description": "Input by its label;  placeholder:Search games = by its placeholder"
+      },
+      {
+        "name": "id:main  /  testid:play  /  css:.modal button",
+        "description": "Developer selectors (ask a developer)"
+      },
+      {
+        "name": "game:Close",
+        "description": "Any of the above, but inside the game (HTML parts of the game, e.g. the Info screen close button)"
+      }
+    ],
+    "playWindow": [
+      "Fullscreen",
+      "Normal",
+      "Sidebar",
+      "NoSidebar"
+    ],
+    "prefixes": [
+      "text:",
+      "autoplay:",
+      "bet:",
+      "game:",
+      "role:",
+      "css:",
+      "id:",
+      "testid:",
+      "label:",
+      "placeholder:"
+    ]
+  },
+  "checks": [
+    {
+      "name": "BALANCE",
+      "description": "Number under BALANCE",
+      "valueKind": "number",
+      "examples": [
+        "1000",
+        ">0",
+        "!=1000"
+      ]
+    },
+    {
+      "name": "BET",
+      "description": "Number under BET",
+      "valueKind": "number",
+      "examples": [
+        "1.20",
+        "2"
+      ]
+    },
+    {
+      "name": "WIN",
+      "description": "Number under WIN (centre of control panel)",
+      "valueKind": "number",
+      "examples": [
+        ">0"
+      ]
+    },
+    {
+      "name": "TOTAL WIN",
+      "description": "Number under TOTAL WIN (bonus)",
+      "valueKind": "number",
+      "examples": [
+        ">=0"
+      ]
+    },
+    {
+      "name": "ENHANCED PLAY",
+      "description": "Stake shown in ante mode",
+      "valueKind": "number",
+      "examples": [
+        "3"
+      ]
+    },
+    {
+      "name": "text",
+      "description": "Some words on the game (part of the text is enough)",
+      "valueKind": "regex",
+      "examples": [
+        "Insuff",
+        "^\\$[\\d,]+\\.\\d{2}$"
+      ]
+    },
+    {
+      "name": "notext",
+      "description": "These words are NOT on the game",
+      "valueKind": "regex",
+      "examples": [
+        "Insuff"
+      ]
+    },
+    {
+      "name": "state",
+      "description": "How the Target game button looks (Target required)",
+      "valueKind": "enum",
+      "examples": [
+        "normal",
+        "hover",
+        "press",
+        "disabled",
+        "visible",
+        "hidden",
+        "not:menu"
+      ]
+    },
+    {
+      "name": "turbo",
+      "description": "Turbo speed shown by the icon",
+      "valueKind": "enum",
+      "examples": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "popup",
+      "description": "Which game window is open",
+      "valueKind": "enum",
+      "examples": [
+        "MENU",
+        "BET MENU",
+        "AUTOPLAY",
+        "BUY BONUS",
+        "CONFIRM",
+        "INFO",
+        "NONE"
+      ]
+    },
+    {
+      "name": "autoplayCounter",
+      "description": "Remaining autoplay spins",
+      "valueKind": "number|none",
+      "examples": [
+        ">0",
+        "9",
+        "none"
+      ]
+    },
+    {
+      "name": "played",
+      "description": "Spins sent to the server during this step",
+      "valueKind": "number",
+      "examples": [
+        "1",
+        ">=1",
+        "0"
+      ]
+    },
+    {
+      "name": "serverBalance",
+      "description": "Balance on screen = balance from the game server",
+      "valueKind": "empty",
+      "examples": []
+    },
+    {
+      "name": "balanceDelta",
+      "description": "After a Spin row: balance = before − bet + win",
+      "valueKind": "empty",
+      "examples": []
+    },
+    {
+      "name": "screen",
+      "description": "Game area has the size of that Screen menu option",
+      "valueKind": "enum|size",
+      "examples": [
+        "Desktop",
+        "Laptop",
+        "Popout L",
+        "Popout S",
+        "or 1024x576"
+      ]
+    },
+    {
+      "name": "playWindow",
+      "description": "Play window is in that mode",
+      "valueKind": "enum+",
+      "examples": [
+        "Fullscreen",
+        "Normal",
+        "Sidebar",
+        "NoSidebar",
+        "or Fullscreen + Sidebar"
+      ]
+    },
+    {
+      "name": "html",
+      "description": "A studio-page element (Target = HTML target)",
+      "valueKind": "enum|regex",
+      "examples": [
+        "visible",
+        "hidden",
+        "enabled",
+        "disabled",
+        "or text to find"
+      ]
+    },
+    {
+      "name": "winRules",
+      "description": "Every round played in this step matches the win rules: paytable x bet, left to right, symbols on the board, scatters, trigger, anticipation, max win, WIN on screen. Value all = every round of the case (e.g. after autoplay)",
+      "valueKind": "enum",
+      "examples": [
+        "all"
+      ]
+    },
+    {
+      "name": "roundWin",
+      "description": "What the last round paid (from the game server)",
+      "valueKind": "number",
+      "examples": [
+        "0",
+        ">0",
+        "1.30"
+      ]
+    }
+  ],
+  "enums": {
+    "gameButtons": [
+      "menu",
+      "buyBonus",
+      "betValue",
+      "plus",
+      "minus",
+      "turbo",
+      "spin",
+      "autoplay"
+    ],
+    "screens": [
+      "Desktop",
+      "Laptop",
+      "Popout L",
+      "Popout S"
+    ],
+    "playWindowModes": [
+      "Fullscreen",
+      "Normal",
+      "Sidebar",
+      "NoSidebar"
+    ],
+    "popup": [
+      "MENU",
+      "BET MENU",
+      "AUTOPLAY",
+      "BUY BONUS",
+      "CONFIRM",
+      "INFO",
+      "NONE"
+    ],
+    "state": [
+      "visible",
+      "hidden",
+      "normal",
+      "hover",
+      "press",
+      "disabled",
+      "not:<texture>"
+    ],
+    "turbo": [
+      "1",
+      "2",
+      "3"
+    ],
+    "html": [
+      "visible",
+      "hidden",
+      "enabled",
+      "disabled"
+    ],
+    "keys": [
+      "Space",
+      "Enter",
+      "Escape",
+      "Tab",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "Control+A"
+    ],
+    "onFail": [
+      "Stop",
+      "Continue"
+    ],
+    "spinUntil": [
+      "scatters=2",
+      "win",
+      "trigger",
+      "anticipation",
+      "line:9x3",
+      "multiplier>=10",
+      "cover:3"
+    ],
+    "winRules": [
+      "",
+      "all"
+    ],
+    "gameRules": [
+      "Grid",
+      "Scatter",
+      "Wilds",
+      "ScatterSubstitutesIn",
+      "TriggerScatters",
+      "TriggerEvents",
+      "TriggerModes",
+      "AnticipationAfter",
+      "MaxWinX",
+      "LeftToRight",
+      "ContinueKey"
+    ]
+  },
+  "screens": {
+    "Desktop": {
+      "width": 1200,
+      "height": 675
+    },
+    "Laptop": {
+      "width": 1024,
+      "height": 576
+    },
+    "Popout L": {
+      "width": 800,
+      "height": 450
+    },
+    "Popout S": {
+      "width": 400,
+      "height": 225
+    }
+  },
+  "numberCompare": [
+    "=",
+    "!=",
+    "<",
+    ">",
+    "<=",
+    ">="
+  ],
+  "rules": [
+    {
+      "id": "caseId",
+      "message": "TestCaseID is required"
+    },
+    {
+      "id": "stepId",
+      "message": "StepID must be a number"
+    },
+    {
+      "id": "action",
+      "message": "Action must be one of actions[].name"
+    },
+    {
+      "id": "firstOpenGame",
+      "message": "Step 1 of a case is OpenGame (game actions and checks need an open game)"
+    },
+    {
+      "action": [
+        "HtmlClick",
+        "HtmlSelect",
+        "HtmlFill"
+      ],
+      "require": [
+        "Target"
+      ],
+      "message": "needs a Target (the element's visible name)"
+    },
+    {
+      "action": [
+        "HtmlSelect",
+        "HtmlFill"
+      ],
+      "require": [
+        "Text"
+      ],
+      "message": "needs a Text (option to pick / text to type)"
+    },
+    {
+      "action": [
+        "HtmlSelect"
+      ],
+      "when": {
+        "Target": "Screen"
+      },
+      "textIn": "screens",
+      "message": "Screen Text must be one of screens"
+    },
+    {
+      "action": [
+        "PlayWindow"
+      ],
+      "targetIn": "playWindowModes",
+      "message": "Target must be one of playWindowModes"
+    },
+    {
+      "action": [
+        "MouseClick",
+        "DoubleClick",
+        "Hover",
+        "MouseDown",
+        "Drag",
+        "Scroll"
+      ],
+      "requireOneOf": [
+        [
+          "Target"
+        ],
+        [
+          "X",
+          "Y"
+        ]
+      ],
+      "message": "needs a Target or X and Y"
+    },
+    {
+      "action": [
+        "Drag"
+      ],
+      "requireOneOf": [
+        [
+          "DeltaX"
+        ],
+        [
+          "DeltaY"
+        ]
+      ],
+      "message": "needs DeltaX and/or DeltaY"
+    },
+    {
+      "action": [
+        "KeyPress"
+      ],
+      "require": [
+        "Key"
+      ],
+      "message": "needs a Key (e.g. Space)"
+    },
+    {
+      "action": [
+        "TypeText"
+      ],
+      "require": [
+        "Text"
+      ],
+      "message": "needs a Text"
+    },
+    {
+      "action": [
+        "SelectBet",
+        "SetTurbo",
+        "StartAutoplay"
+      ],
+      "require": [
+        "Text"
+      ],
+      "message": "needs a Text (amount / level / count)"
+    },
+    {
+      "action": [
+        "Assert"
+      ],
+      "require": [
+        "Assert"
+      ],
+      "message": "Assert row needs an Assert (check)"
+    },
+    {
+      "assert": [
+        "state"
+      ],
+      "targetIn": "gameButtons",
+      "message": "Assert state needs Target = one of gameButtons"
+    },
+    {
+      "assert": [
+        "html"
+      ],
+      "require": [
+        "Target"
+      ],
+      "message": "Assert html needs a Target (HTML element)"
+    },
+    {
+      "assert": [
+        "playWindow"
+      ],
+      "valueIn": "playWindowModes",
+      "multi": "+",
+      "message": "Value must be playWindowModes (several with \"+\")"
+    },
+    {
+      "assert": [
+        "balanceDelta"
+      ],
+      "after": [
+        "Spin",
+        "SpinMany",
+        "SpinUntil",
+        "BuyBonus"
+      ],
+      "message": "balanceDelta needs a Spin / SpinMany / SpinUntil / BuyBonus step before it"
+    },
+    {
+      "action": [
+        "SpinMany"
+      ],
+      "require": [
+        "Text"
+      ],
+      "message": "needs Text = number of spins"
+    },
+    {
+      "action": [
+        "SpinUntil"
+      ],
+      "require": [
+        "Target"
+      ],
+      "targetPattern": "(?:^scatters?\\s*(<=|>=|!=|=|<|>)\\s*(\\d+)$)|(?:^win$)|(?:^no\\s*win$)|(?:^trigger(ed)?$)|(?:^anticipation$)|(?:^line:\\s*([^x\\s]+|\\*)\\s*x\\s*(\\d+)$)|(?:^(multiplier|x)\\s*(<=|>=|!=|=|<|>)\\s*([\\d.]+)$)|(?:^cover:\\s*(\\d+)$)",
+      "message": "needs Target = a spinUntil condition (scatters=2, win, line:9x3 ...); Text = max spins (optional)"
+    },
+    {
+      "action": [
+        "Replay"
+      ],
+      "require": [
+        "Target",
+        "Text"
+      ],
+      "message": "needs Target = game mode (base, draw ...) and Text = event ID or event@amount (42, 42@0.10)"
+    },
+    {
+      "action": [
+        "SpinUntil"
+      ],
+      "when": {
+        "Target": "cover:"
+      },
+      "gameHasRules": true,
+      "message": "cover:N needs the game's rows in the Paytable sheet (see winRules[])"
+    },
+    {
+      "assert": [
+        "winRules"
+      ],
+      "message": "winRules checks the rounds played in the same step (Spin, SpinMany, SpinUntil, BuyBonus, Replay); full checks need the game in winRules[] (Paytable + GameRules sheets)"
+    }
+  ],
+  "spinUntilPatterns": {
+    "scatters": "^scatters?\\s*(<=|>=|!=|=|<|>)\\s*(\\d+)$",
+    "win": "^win$",
+    "nowin": "^no\\s*win$",
+    "trigger": "^trigger(ed)?$",
+    "anticipation": "^anticipation$",
+    "line": "^line:\\s*([^x\\s]+|\\*)\\s*x\\s*(\\d+)$",
+    "multiplier": "^(multiplier|x)\\s*(<=|>=|!=|=|<|>)\\s*([\\d.]+)$",
+    "cover": "^cover:\\s*(\\d+)$"
+  },
+  "spinUntil": [
+    {
+      "name": "scatters=2",
+      "description": "A board with exactly 2 scatters (also scatters>=3, scatters<3 ...)"
+    },
+    {
+      "name": "win",
+      "description": "Any winning round;  nowin = a round that pays nothing"
+    },
+    {
+      "name": "trigger",
+      "description": "The feature (free spins / draw) started"
+    },
+    {
+      "name": "anticipation",
+      "description": "A board where reels show anticipation"
+    },
+    {
+      "name": "line:9x3",
+      "description": "A win of 3 x symbol 9 in a row;  line:*x5 = any 5 in a row"
+    },
+    {
+      "name": "multiplier>=10",
+      "description": "A round paying at least 10 x bet"
+    },
+    {
+      "name": "cover:3",
+      "description": "Until every Paytable symbol has paid 3 in a row (in this test case)"
+    }
+  ],
+  "gameRules": [
+    {
+      "name": "Grid",
+      "example": "5x4",
+      "description": "Reels x rows of every board"
+    },
+    {
+      "name": "Scatter",
+      "example": "SC",
+      "description": "Scatter symbol code (as the server sends it)"
+    },
+    {
+      "name": "Wilds",
+      "example": "",
+      "description": "Wild symbol codes, comma separated (empty = no wild)"
+    },
+    {
+      "name": "ScatterSubstitutesIn",
+      "example": "freegame",
+      "description": "Game types where the scatter also counts as any paying symbol (empty = never)"
+    },
+    {
+      "name": "TriggerScatters",
+      "example": "3",
+      "description": "Scatters on one base board that start the feature (fewer must never start it)"
+    },
+    {
+      "name": "TriggerEvents",
+      "example": "freeSpinTrigger",
+      "description": "Server event type(s) that mean the feature started"
+    },
+    {
+      "name": "TriggerModes",
+      "example": "3=draw, 4=loaded_draw, 5=most_wanted",
+      "description": "Scatters = feature variant the trigger event must name"
+    },
+    {
+      "name": "AnticipationAfter",
+      "example": "2",
+      "description": "Reels after the one where this many scatters landed must anticipate"
+    },
+    {
+      "name": "MaxWinX",
+      "example": "20000",
+      "description": "A round never pays more than this x bet"
+    },
+    {
+      "name": "LeftToRight",
+      "example": "1",
+      "description": "1 = line wins start on reel 1 and run left to right without gaps"
+    },
+    {
+      "name": "ContinueKey",
+      "example": "Space",
+      "description": "Key that plays a feature on while it waits for the player and shows no button GameTest can find (Last Man Standing: Space = FIRE in the draw)"
+    }
+  ],
+  "columns": [
+    "TestCaseID",
+    "StepID",
+    "Action",
+    "Target",
+    "X",
+    "Y",
+    "Key",
+    "Text",
+    "DeltaX",
+    "DeltaY",
+    "DurationMs",
+    "Assert",
+    "Value",
+    "Screenshot",
+    "ScreenshotName",
+    "Description",
+    "Enabled",
+    "OnFail",
+    "Rule"
+  ],
+  "testCaseColumns": [
+    "TestCaseID",
+    "Title",
+    "GameID",
+    "Enabled",
+    "Tags",
+    "EstimatedMin",
+    "Notes"
+  ],
+  "games": [
+    {
+      "GameID": "SOL_REACTOR_BETA",
+      "GameName": "Sol Reactor - Beta",
+      "Slug": "sol-reactor-beta",
+      "StartBalance": "1000",
+      "LaunchMode": "GamesList",
+      "Enabled": "1"
+    },
+    {
+      "GameID": "LAST_MAN_STANDING",
+      "GameName": "Last Man Standing",
+      "Slug": "last-one-standing-beta",
+      "StartBalance": "100000",
+      "LaunchMode": "DirectLink",
+      "Enabled": "1"
+    }
+  ],
+  "winRules": [
+    {
+      "gameId": "LAST_MAN_STANDING",
+      "paytable": [
+        {
+          "3": "0.3",
+          "4": "1",
+          "5": "20",
+          "Symbol": "9",
+          "Name": "9"
+        },
+        {
+          "3": "0.3",
+          "4": "1",
+          "5": "20",
+          "Symbol": "10",
+          "Name": "10"
+        },
+        {
+          "3": "0.5",
+          "4": "1.8",
+          "5": "25",
+          "Symbol": "J",
+          "Name": "Jack"
+        },
+        {
+          "3": "0.5",
+          "4": "1.8",
+          "5": "25",
+          "Symbol": "Q",
+          "Name": "Queen"
+        },
+        {
+          "3": "1",
+          "4": "2.5",
+          "5": "30",
+          "Symbol": "K",
+          "Name": "King"
+        },
+        {
+          "3": "1",
+          "4": "2.5",
+          "5": "30",
+          "Symbol": "A",
+          "Name": "Ace"
+        },
+        {
+          "3": "1.5",
+          "4": "7",
+          "5": "50",
+          "Symbol": "HS",
+          "Name": "Horseshoe"
+        },
+        {
+          "3": "1.5",
+          "4": "7",
+          "5": "50",
+          "Symbol": "BT",
+          "Name": "Boots"
+        },
+        {
+          "3": "2",
+          "4": "10",
+          "5": "80",
+          "Symbol": "HT",
+          "Name": "Hat"
+        },
+        {
+          "3": "2",
+          "4": "10",
+          "5": "80",
+          "Symbol": "WH",
+          "Name": "Whiskey"
+        },
+        {
+          "3": "2.5",
+          "4": "15",
+          "5": "130",
+          "Symbol": "RV",
+          "Name": "Revolver"
+        },
+        {
+          "3": "3",
+          "4": "25",
+          "5": "250",
+          "Symbol": "BD",
+          "Name": "Badge"
+        },
+        {
+          "3": "8",
+          "4": "60",
+          "5": "500",
+          "Symbol": "GD",
+          "Name": "Gold"
+        }
+      ],
+      "rules": {
+        "Grid": "5x4",
+        "Scatter": "SC",
+        "Wilds": "",
+        "ScatterSubstitutesIn": "freegame",
+        "TriggerScatters": "3",
+        "TriggerEvents": "freeSpinTrigger",
+        "TriggerModes": "3=draw, 4=loaded_draw, 5=most_wanted",
+        "AnticipationAfter": "2",
+        "MaxWinX": "20000",
+        "LeftToRight": "1",
+        "ContinueKey": "Space"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "testCaseId": "T2808",
+      "title": "Verify hamburger menu ( three lines) Visible on control panel",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2808",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2808",
+          "StepID": "2",
+          "Action": "Assert",
+          "Target": "menu",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "visible",
+          "Screenshot": "1",
+          "ScreenshotName": "02-state.png",
+          "Description": "Verify the three lines option visible on control panel",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T4391",
+      "title": "Verify hamburger option changes to cross when clicked.",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T4391",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T4391",
+          "StepID": "2",
+          "Action": "MouseClick",
+          "Target": "menu",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "not:menu",
+          "Screenshot": "1",
+          "ScreenshotName": "02-mouseclick.png",
+          "Description": "Click on hamburger option → check the cross icon on it",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T4392",
+      "title": "Verify hover when clicked on hamburger menu changes to cross menu",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T4392",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T4392",
+          "StepID": "2",
+          "Action": "MouseClick",
+          "Target": "menu",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Click on hamburger menu",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T4392",
+          "StepID": "3",
+          "Action": "Hover",
+          "Target": "menu",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "hover",
+          "Screenshot": "1",
+          "ScreenshotName": "03-hover.png",
+          "Description": "Hover on cross menu → Cross menu should have hover effect on it",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2861",
+      "title": "Refresh the game during the active spin",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2861",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2861",
+          "StepID": "2",
+          "Action": "MouseClick",
+          "Target": "spin",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "During the current spin in progress, need to refersh the page",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2861",
+          "StepID": "3",
+          "Action": "Reload",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "BET",
+          "Value": "1",
+          "Screenshot": "1",
+          "ScreenshotName": "03-reload.png",
+          "Description": "During the current spin in progress, need to refersh the page → Bet amount should remain same as of the bet applied",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2817",
+      "title": "Observe balance when game started first time",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2817",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2817",
+          "StepID": "2",
+          "Action": "Assert",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "BALANCE",
+          "Value": "1000",
+          "Screenshot": "1",
+          "ScreenshotName": "02-balance.png",
+          "Description": "Observe balance when game started first time",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2818",
+      "title": "Observe balance after winning spin",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2818",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2818",
+          "StepID": "2",
+          "Action": "Spin",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "balanceDelta",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Observe balance after winning spin → Balance updates correctly by adding win amount",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2818",
+          "StepID": "3",
+          "Action": "Assert",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "serverBalance",
+          "Value": "",
+          "Screenshot": "1",
+          "ScreenshotName": "03-serverbalance.png",
+          "Description": "Balance updates correctly by adding win amount",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2819",
+      "title": "Observe balance after losing spin",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2819",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2819",
+          "StepID": "2",
+          "Action": "Spin",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "balanceDelta",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Observe balance after losing spin → Balance decreases by the bet amount placed",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2819",
+          "StepID": "3",
+          "Action": "Assert",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "serverBalance",
+          "Value": "",
+          "Screenshot": "1",
+          "ScreenshotName": "03-serverbalance.png",
+          "Description": "Balance decreases by the bet amount placed",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2821",
+      "title": "Check balance display format",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2821",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2821",
+          "StepID": "2",
+          "Action": "Assert",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "text",
+          "Value": "^\\$[\\d,]+\\.\\d{2}$",
+          "Screenshot": "1",
+          "ScreenshotName": "02-text.png",
+          "Description": "Balance always shows 2 decimal places (e.g. $1,000.00)",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2823",
+      "title": "Verify default Bet Amount visible on control panel",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2823",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2823",
+          "StepID": "2",
+          "Action": "Assert",
+          "Target": "betValue",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "visible",
+          "Screenshot": "1",
+          "ScreenshotName": "02-state.png",
+          "Description": "Verify default Bet Amount visible on control panel",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2823",
+          "StepID": "3",
+          "Action": "Assert",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "BET",
+          "Value": "1",
+          "Screenshot": "1",
+          "ScreenshotName": "03-bet.png",
+          "Description": "Verify default Bet Amount visible on control panel",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2825",
+      "title": "Select a bet value from popup",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2825",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2825",
+          "StepID": "2",
+          "Action": "MouseClick",
+          "Target": "betValue",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "popup",
+          "Value": "BET MENU",
+          "Screenshot": "1",
+          "ScreenshotName": "02-mouseclick.png",
+          "Description": "Select a bet value from popup",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2825",
+          "StepID": "3",
+          "Action": "SelectBet",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "2",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "BET",
+          "Value": "2",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Select a bet value from popup → Bet updates to selected amount",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2825",
+          "StepID": "4",
+          "Action": "Assert",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "popup",
+          "Value": "NONE",
+          "Screenshot": "1",
+          "ScreenshotName": "04-popup.png",
+          "Description": "popup closes",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2828",
+      "title": "Tap + button once",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2828",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2828",
+          "StepID": "2",
+          "Action": "MouseClick",
+          "Target": "plus",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "BET",
+          "Value": ">1",
+          "Screenshot": "1",
+          "ScreenshotName": "02-mouseclick.png",
+          "Description": "Tap + button once → Bet amount increases by one increment as defined from stake RGS (e.g. $1.00 → $2.00)",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2829",
+      "title": "Tap – button once",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2829",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2829",
+          "StepID": "2",
+          "Action": "SelectBet",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "2",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Tap – button once",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2829",
+          "StepID": "3",
+          "Action": "MouseClick",
+          "Target": "minus",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "BET",
+          "Value": "<2",
+          "Screenshot": "1",
+          "ScreenshotName": "03-mouseclick.png",
+          "Description": "Tap – button once → Bet amount decreases by one increment (e.g. $2.00 → $1.00)",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2834",
+      "title": "Verify Default turbo icon visible and the speed should be at 1",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2834",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2834",
+          "StepID": "2",
+          "Action": "Assert",
+          "Target": "turbo",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "visible",
+          "Screenshot": "1",
+          "ScreenshotName": "02-state.png",
+          "Description": "Verify Default turbo icon visible and the speed should be at 1",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2834",
+          "StepID": "3",
+          "Action": "Assert",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "turbo",
+          "Value": "1",
+          "Screenshot": "1",
+          "ScreenshotName": "03-turbo.png",
+          "Description": "Verify Default turbo icon visible and the speed should be at 1",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2835",
+      "title": "Tap turbo icon  (speed 1 → speed 2)",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2835",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2835",
+          "StepID": "2",
+          "Action": "MouseClick",
+          "Target": "turbo",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "turbo",
+          "Value": "2",
+          "Screenshot": "1",
+          "ScreenshotName": "02-mouseclick.png",
+          "Description": "Tap turbo icon  (speed 1 → speed 2)",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2836",
+      "title": "Tap turbo icon at max (speed 2 → fastest)",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2836",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2836",
+          "StepID": "2",
+          "Action": "SetTurbo",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "2",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Tap turbo icon at max (speed 2 → fastest)",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2836",
+          "StepID": "3",
+          "Action": "MouseClick",
+          "Target": "turbo",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "turbo",
+          "Value": "3",
+          "Screenshot": "1",
+          "ScreenshotName": "03-mouseclick.png",
+          "Description": "Tap turbo icon at max (speed 2 → fastest)",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2837",
+      "title": "Tap turbo icon at fastest (cycles back to normal)",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2837",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2837",
+          "StepID": "2",
+          "Action": "SetTurbo",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "3",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Tap turbo icon at fastest (cycles back to normal)",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2837",
+          "StepID": "3",
+          "Action": "MouseClick",
+          "Target": "turbo",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "turbo",
+          "Value": "1",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Tap turbo icon at fastest (cycles back to normal)",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2837",
+          "StepID": "4",
+          "Action": "Hover",
+          "Target": "",
+          "X": "3%",
+          "Y": "35%",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Move the mouse off the button",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2837",
+          "StepID": "5",
+          "Action": "Assert",
+          "Target": "turbo",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "normal",
+          "Screenshot": "1",
+          "ScreenshotName": "05-state.png",
+          "Description": "icon returns to default state",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2841",
+      "title": "Verify Spin button visible on control panel",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2841",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2841",
+          "StepID": "2",
+          "Action": "Assert",
+          "Target": "spin",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "visible",
+          "Screenshot": "1",
+          "ScreenshotName": "02-state.png",
+          "Description": "Verify Spin button visible on control panel",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2842",
+      "title": "View spin button in idle state",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2842",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2842",
+          "StepID": "2",
+          "Action": "Assert",
+          "Target": "spin",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "normal",
+          "Screenshot": "1",
+          "ScreenshotName": "02-state.png",
+          "Description": "View spin button in idle state",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2842",
+          "StepID": "3",
+          "Action": "Hover",
+          "Target": "",
+          "X": "3%",
+          "Y": "35%",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Move the mouse off the button",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2842",
+          "StepID": "4",
+          "Action": "Assert",
+          "Target": "spin",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "normal",
+          "Screenshot": "1",
+          "ScreenshotName": "04-state.png",
+          "Description": "Button shows normal/default appearance",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2843",
+      "title": "Hover over spin button",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2843",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2843",
+          "StepID": "2",
+          "Action": "Hover",
+          "Target": "spin",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "hover",
+          "Screenshot": "1",
+          "ScreenshotName": "02-hover.png",
+          "Description": "Hover over spin button → Button shows hover state",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2846",
+      "title": "Spin completes — button returns to normal",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2846",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2846",
+          "StepID": "2",
+          "Action": "Spin",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Spin completes",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2846",
+          "StepID": "3",
+          "Action": "Hover",
+          "Target": "",
+          "X": "3%",
+          "Y": "35%",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Move the mouse off the button",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2846",
+          "StepID": "4",
+          "Action": "Assert",
+          "Target": "spin",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "normal",
+          "Screenshot": "1",
+          "ScreenshotName": "04-state.png",
+          "Description": "button returns to normal",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2846",
+          "StepID": "5",
+          "Action": "Hover",
+          "Target": "",
+          "X": "3%",
+          "Y": "35%",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Move the mouse off the button",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2846",
+          "StepID": "6",
+          "Action": "Assert",
+          "Target": "spin",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "normal",
+          "Screenshot": "1",
+          "ScreenshotName": "06-state.png",
+          "Description": "Button re-enables and returns to normal idle state",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2847",
+      "title": "Verify autoplay button visible in control panel",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2847",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2847",
+          "StepID": "2",
+          "Action": "Assert",
+          "Target": "autoplay",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "visible",
+          "Screenshot": "1",
+          "ScreenshotName": "02-state.png",
+          "Description": "Verify autoplay button visible in control panel",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2849",
+      "title": "Select autoplay count (e.g. 10, 25, 50, 100) from popup",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2849",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2849",
+          "StepID": "2",
+          "Action": "StartAutoplay",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "10",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "autoplayCounter",
+          "Value": ">0",
+          "Screenshot": "1",
+          "ScreenshotName": "02-startautoplay.png",
+          "Description": "Select autoplay count (e.g. 10, 25, 50, 100) from popup",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2850",
+      "title": "Autoplay runs — observe spin count",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2850",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2850",
+          "StepID": "2",
+          "Action": "StartAutoplay",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "10",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "autoplayCounter",
+          "Value": ">0",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Autoplay runs",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2850",
+          "StepID": "3",
+          "Action": "Assert",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "autoplayCounter",
+          "Value": "<10",
+          "Screenshot": "1",
+          "ScreenshotName": "03-autoplaycounter.png",
+          "Description": "Counter decrements by 1 after each completed spin",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2851",
+      "title": "Autoplay reaches 0 remaining spins",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2851",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2851",
+          "StepID": "2",
+          "Action": "StartAutoplay",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "10",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "autoplayCounter",
+          "Value": ">0",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Autoplay reaches 0 remaining spins",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2851",
+          "StepID": "3",
+          "Action": "WaitIdle",
+          "Target": "spin",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "300000",
+          "Assert": "autoplayCounter",
+          "Value": "none",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Autoplay reaches 0 remaining spins → Autoplay stops automatically",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2851",
+          "StepID": "4",
+          "Action": "Hover",
+          "Target": "",
+          "X": "3%",
+          "Y": "35%",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Move the mouse off the button",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2851",
+          "StepID": "5",
+          "Action": "Assert",
+          "Target": "autoplay",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "normal",
+          "Screenshot": "1",
+          "ScreenshotName": "05-state.png",
+          "Description": "button returns to idle state",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2814",
+      "title": "Tap Info option",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2814",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2814",
+          "StepID": "2",
+          "Action": "MouseClick",
+          "Target": "menu",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "popup",
+          "Value": "MENU",
+          "Screenshot": "1",
+          "ScreenshotName": "02-mouseclick.png",
+          "Description": "Tap Info option",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2814",
+          "StepID": "3",
+          "Action": "MouseClick",
+          "Target": "text:INFO",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "popup",
+          "Value": "INFO",
+          "Screenshot": "1",
+          "ScreenshotName": "03-mouseclick.png",
+          "Description": "Tap Info option → Game information/rules screen opens",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        }
+      ]
+    },
+    {
+      "testCaseId": "T2815",
+      "title": "Verify Buy Bonus visible on control panel",
+      "gameId": "SOL_REACTOR_BETA",
+      "tags": "control-panel, testiny",
+      "steps": [
+        {
+          "TestCaseID": "T2815",
+          "StepID": "1",
+          "Action": "OpenGame",
+          "Target": "",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "",
+          "Value": "",
+          "Screenshot": "0",
+          "ScreenshotName": "",
+          "Description": "Open the game",
+          "Enabled": "1",
+          "OnFail": "Stop",
+          "Rule": ""
+        },
+        {
+          "TestCaseID": "T2815",
+          "StepID": "2",
+          "Action": "Assert",
+          "Target": "buyBonus",
+          "X": "",
+          "Y": "",
+          "Key": "",
+          "Text": "",
+          "DeltaX": "",
+          "DeltaY": "",
+          "DurationMs": "",
+          "Assert": "state",
+          "Value": "visible",
+          "Screenshot": "1",
+          "ScreenshotName": "02-state.png",
+          "Description": "Verify Buy Bonus visible on control panel",
+          "Enabled": "1",
+          "OnFail": "Continue",
+          "Rule": ""
+        }
+      ]
+    }
+  ],
+  "contentHash": "dd097a48cd4c575f"
+}

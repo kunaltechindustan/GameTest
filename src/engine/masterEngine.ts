@@ -1,0 +1,138 @@
+import { test, type Page, type TestInfo } from '@playwright/test';
+import { env, workbookPath } from '../../config/env';
+import { readWorkbook } from '../excel/workbookReader';
+import type { BrowserRow, GameRow, StepRow, TestCaseRow, Workbook } from '../excel/schema';
+import { dispatch, trackRounds, type RunContext } from './actionDispatcher';
+import type { GameRules } from '../core/RoundCheck';
+import { Evidence, runId, type StepResult } from './evidence';
+import { describePlayWindow, playWindowState, viewportInfo } from './playWindow';
+
+/** One enabled BrowserConfig row = one Playwright project. Game screen size is chosen by steps (HtmlSelect | Screen). */
+export interface RunTarget {
+  projectName: string;
+  browser: BrowserRow;
+}
+
+/** Screen in use until a step picks another one in the play window's Screen menu. */
+export const DEFAULT_SCREEN = 'Desktop (studio default)';
+
+export interface RunCase {
+  testCase: TestCaseRow;
+  game: GameRow;
+  steps: StepRow[];
+  /** Win-tracking rules of the case's game (Paytable + GameRules sheets), if any. */
+  rules?: GameRules;
+}
+
+export interface RunPlan {
+  workbook: Workbook;
+  targets: RunTarget[];
+  cases: RunCase[];
+}
+
+const list = (v?: string) => (v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+
+/**
+ * Reads the workbook and builds what to run: every enabled browser, and every enabled
+ * test case with its enabled steps in StepID order.
+ * Optional one-run filters: CASES=SR_001,SR_003  TAGS=smoke  BROWSER_IDS=CHROME_01
+ */
+export function buildRunPlan(file = workbookPath): RunPlan {
+  const workbook = readWorkbook(file);
+  const onlyCases = list(process.env.CASES);
+  const onlyTags = list(process.env.TAGS);
+  const onlyBrowsers = list(process.env.BROWSER_IDS);
+
+  const targets = workbook.browsers
+    .filter((b) => b.enabled && (!onlyBrowsers.length || onlyBrowsers.includes(b.browserInstanceId)))
+    .map((browser) => ({ projectName: browser.browserInstanceId, browser }));
+
+  const cases = workbook.testCases
+    .filter((t) => t.enabled)
+    .filter((t) => !onlyCases.length || onlyCases.includes(t.testCaseId))
+    .filter((t) => !onlyTags.length || t.tags.some((tag) => onlyTags.includes(tag)))
+    .map((testCase) => ({
+      testCase,
+      game: workbook.games.find((g) => g.gameId === testCase.gameId)!,
+      steps: workbook.steps.filter((s) => s.enabled && s.testCaseId === testCase.testCaseId).sort((a, b) => a.stepId - b.stepId),
+      rules: workbook.rules.get(testCase.gameId),
+    }))
+    .filter((c) => c.steps.length);
+
+  return { workbook, targets, cases };
+}
+
+/**
+ * Runs one test case step by step on an open page. Each step: action -> optional
+ * Assert -> optional screenshot -> result row. OnFail=Stop skips the remaining
+ * steps; OnFail=Continue keeps going. Throws at the end if any step failed.
+ */
+export async function runCase(page: Page, target: RunTarget, runCase: RunCase, testInfo: TestInfo): Promise<StepResult[]> {
+  const evidence = new Evidence(testInfo, target.projectName, runCase.testCase.testCaseId);
+  const ctx: RunContext = { page, target, game: runCase.game, evidence, rules: runCase.rules, rounds: [], vars: { screen: DEFAULT_SCREEN } };
+  if (runCase.rules) evidence.saveRules(runCase.game.gameId, runCase.rules);
+  const failures: string[] = [];
+  let stopped = false;
+  let playWindow = '-';
+  let viewport = '';
+
+  for (const step of runCase.steps) {
+    const base = {
+      runId: runId(),
+      browserInstanceId: target.browser.browserInstanceId,
+      browserType: target.browser.browserType,
+      screen: ctx.vars.screen,
+      playWindow,
+      viewport,
+      testCaseId: step.testCaseId,
+      title: runCase.testCase.title,
+      gameId: runCase.game.gameId,
+      stepId: step.stepId,
+      excelRow: step.row,
+      action: step.action,
+      target: step.target || (step.x || step.y ? `${step.x},${step.y}` : step.key || step.text),
+      assert: step.assert,
+      expected: step.value,
+      description: step.description,
+      executedAt: new Date().toISOString(),
+    };
+    if (stopped) {
+      evidence.record({ ...base, status: 'SKIPPED', actual: '', error: 'Skipped: an earlier step failed with OnFail=Stop', durationMs: 0, screenshot: '' });
+      continue;
+    }
+
+    const started = Date.now();
+    let status: StepResult['status'] = 'PASS';
+    let error = '';
+    let actual = '';
+    const title = `Step ${step.stepId} ${step.action}${step.target ? ` ${step.target}` : ''}${step.assert ? ` | assert ${step.assert} ${step.value}` : ''}`;
+    try {
+      actual = (await test.step(title, () => dispatch(step, ctx))) ?? '';
+    } catch (e) {
+      status = 'FAIL';
+      error = e instanceof Error ? e.message.split('\n').slice(0, 6).join(' ') : String(e);
+      failures.push(`${step.testCaseId} step ${step.stepId} (${step.action}, Excel row ${step.row}): ${error}`);
+      if (step.onFail === 'Stop') stopped = true;
+    }
+
+    // rounds the game played during this step (also after a failure, e.g. autoplay still running)
+    await trackRounds(ctx, step).catch(() => undefined);
+    const rounds = ctx.rounds.filter((r) => r.stepId === step.stepId);
+
+    let screenshot = '';
+    // Settings > Screenshots: AsSheet = Screenshot column (+ failures), OnFail = failures only, Off = none
+    const wantShot = env.screenshots === 'Off' ? false : env.screenshots === 'OnFail' ? status === 'FAIL' : step.screenshot || status === 'FAIL';
+    if (wantShot) {
+      const name = step.screenshotName || `${String(step.stepId).padStart(2, '0')}-${step.action}${status === 'FAIL' ? '-FAILED' : ''}.png`;
+      screenshot = await evidence.screenshot(page, name);
+    }
+    // layout after the step (cheap checks of the play window's buttons and the page size)
+    playWindow = describePlayWindow(await playWindowState(page).catch(() => null));
+    viewport = (await viewportInfo(page)) || viewport;
+    evidence.record({ ...base, screen: ctx.vars.screen, playWindow, viewport, status, actual, error, durationMs: Date.now() - started, screenshot, ...(rounds.length ? { rounds } : {}) });
+  }
+
+  evidence.save();
+  if (failures.length) throw new Error(`${failures.length} step(s) failed:\n${failures.join('\n')}`);
+  return evidence.steps;
+}
