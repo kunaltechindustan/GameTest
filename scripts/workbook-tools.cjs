@@ -79,6 +79,7 @@ const ASSERTS = [
   ['html', 'A studio-page element (Target = HTML target)', 'visible  hidden  enabled  disabled  or text to find'],
   ['winRules', 'Every round played in this step matches the win rules: paytable x bet, left to right, symbols on the board, scatters, trigger, anticipation, max win, WIN on screen. Value all = every round of the case (e.g. after autoplay)', '(empty)   all'],
   ['roundWin', 'What the last round paid (from the game server)', '0   >0   1.30'],
+  ['symbolsSeen', 'Every symbol of the game (Paytable + scatter + wilds + GameRules OtherSymbols) appeared on a server board in this case. Missing ones = RETEST (yellow: re-run or check by hand, not a failure); a code the rules do not know = FAIL', '(leave empty)'],
 ];
 
 /** SpinUntil conditions (Target). */
@@ -90,6 +91,7 @@ const SPIN_UNTIL = [
   ['line:9x3', 'A win of 3 x symbol 9 in a row;  line:*x5 = any 5 in a row'],
   ['multiplier>=10', 'A round paying at least 10 x bet'],
   ['cover:3', 'Until every Paytable symbol has paid 3 in a row (in this test case)'],
+  ['symbols', 'Until every symbol of the game has landed on a board (Text = max spins, default 60); not all seen = RETEST, not FAIL. Boards with a new symbol get a screenshot (artwork check by hand)'],
 ];
 
 /** GameRules sheet: rule names (must match src/excel/workbookReader.ts GAME_RULES). */
@@ -105,6 +107,7 @@ const GAME_RULES = [
   ['MaxWinX', '20000', 'A round never pays more than this x bet'],
   ['LeftToRight', '1', '1 = line wins start on reel 1 and run left to right without gaps'],
   ['ContinueKey', 'Space', 'Key that plays a feature on while it waits for the player and shows no button GameTest can find (Last Man Standing: Space = FIRE in the draw)'],
+  ['OtherSymbols', '', 'Symbol codes the board may show that are not in the Paytable and are not scatter / wild (blank, multiplier ...), comma separated; used by SpinUntil symbols / Assert symbolsSeen'],
 ];
 
 const KEYS = ['Space', 'Enter', 'Escape', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Control+A'];

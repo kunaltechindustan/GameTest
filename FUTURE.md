@@ -32,6 +32,8 @@ Where work is needed most (short):
 - [x] AI step runs live (Claude through the temporary demo relay key `demo_key`), checked answers, learned candidate rules.
 - [x] `update` sends new / changed unconvertible cases to the AI automatically; the same text is not sent twice.
 - [x] Short console output: counts, one AI-effort line (local % -> with AI %), next steps; `--show` for details.
+- [x] Symbol coverage for any game with Paytable + GameRules (TC-280): `SpinUntil symbols` + `Assert symbolsSeen`; a rare
+      symbol not seen = RETEST (yellow, re-run / manual check), not FAIL; screenshots of boards with new symbols.
 
 ## 1. AI on real data (next)
 - [ ] Real Anthropic key: set `ANTHROPIC_API_KEY`, delete `ai.demoBaseUrl` in `config/settings.yaml` and the `demo_key` variable.
@@ -75,7 +77,7 @@ Where work is needed most (short):
 
 ## 6. Smaller improvements
 - [ ] Slow-network step (delay the server response) -> completes TC-292.
-- [ ] Drawn symbol vs server symbol check (symbol-to-image map) -> TC-280.
+- [ ] Drawn artwork vs server symbol code (symbol-to-image map): TC-280 now checks the codes automatically; the artwork is still a manual look at the screenshots.
 - [ ] Mobile / portrait screens (landscape only today).
 - [ ] README for GameTest (MCPTestConvertor has README + COMMANDS.md).
 - [ ] `.mcp.json` uses absolute paths (`C:\My_Project\...`): make them relative if the repo is cloned elsewhere.

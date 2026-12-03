@@ -5,6 +5,8 @@ import type { StepRow } from '../excel/schema';
 import type { RunContext } from './actionDispatcher';
 import { PLAY_WINDOW_MODES, SCREEN_NAMES, SCREENS } from './actionNames';
 import { htmlState } from './html';
+import { symbolCoverage } from '../core/RoundCheck';
+import { RetestError } from './retest';
 import { describePlayWindow, isInMode, playWindowMode, playWindowState } from './playWindow';
 
 /**
@@ -29,6 +31,9 @@ import { describePlayWindow, isInMode, playWindowMode, playWindowState } from '.
  *  winRules                                          every round played in this step matches the game's win rules
  *                                                    (Paytable + GameRules sheets); Value empty, or "all" = every round of the case
  *  roundWin                                          what the last round paid (server), Value: 0, ">0", "1.30"
+ *  symbolsSeen                                       every symbol of the game (Paytable + scatter + wilds + OtherSymbols)
+ *                                                    appeared on a server board in this case; missing ones = RETEST
+ *                                                    (not FAIL: re-run or check by hand), an unknown code = FAIL
  */
 
 const TIMEOUT = env.assertTimeoutMs; // Settings > AssertTimeoutMs
@@ -170,6 +175,16 @@ async function check(step: StepRow, ctx: RunContext): Promise<Check> {
           ? `${fails.length} of ${rs.length} round(s) broke a rule - round ${fails[0].n}: ${fails[0].problems.slice(0, 2).join('; ')}`
           : `${rs.length} round(s) checked (${wins} won), all match the win rules`,
       };
+    }
+    case 'symbolsseen': {
+      if (!ctx.rules) throw new Error('Assert symbolsSeen needs the game\'s Paytable + GameRules sheets (they list the symbols to expect)');
+      if (!ctx.rounds.length) return { pass: false, actual: 'no game round was played in this case' };
+      const cov = symbolCoverage(ctx.rules, ctx.rounds);
+      // decided at once (no retry): more waiting does not add boards
+      if (cov.unknown.length) throw new Error(`Assert symbolsSeen: the server sent symbol code(s) the game's Paytable / GameRules do not know: ${cov.unknown.join(', ')} - possible game bug (or add them to GameRules OtherSymbols)`);
+      if (cov.missing.length)
+        throw new RetestError(`RETEST: ${cov.seen.length} of ${cov.expected.length} symbols seen in ${ctx.rounds.length} spin(s); not seen: ${cov.missing.join(', ')} - re-run the case, or check them by hand (manual observation needed)`);
+      return { pass: true, actual: `all ${cov.expected.length} symbols seen in ${ctx.rounds.length} spin(s): ${cov.seen.join(' ')}` };
     }
     case 'roundwin': {
       const r = ctx.rounds.at(-1);

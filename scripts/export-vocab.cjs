@@ -45,6 +45,7 @@ const VALUE_KIND = {
   html: 'enum|regex',
   winRules: 'enum',
   roundWin: 'number',
+  symbolsSeen: 'empty',
 };
 
 /** Declarative versions of the rules in src/excel/workbookReader.ts and src/engine/actionDispatcher.ts. */
@@ -67,10 +68,12 @@ const RULES = [
   { assert: ['html'], require: ['Target'], message: 'Assert html needs a Target (HTML element)' },
   { assert: ['playWindow'], valueIn: 'playWindowModes', multi: '+', message: 'Value must be playWindowModes (several with "+")' },
   { assert: ['balanceDelta'], after: ['Spin', 'SpinMany', 'SpinUntil', 'BuyBonus'], message: 'balanceDelta needs a Spin / SpinMany / SpinUntil / BuyBonus step before it' },
-  { action: ['SpinMany'], require: ['Text'], message: 'needs Text = number of spins' },
+  { action: ['SpinMany'], require: ['Text'], textPattern: '^\\s*[1-9]\\d*\\s*$', message: 'needs Text = number of spins (e.g. 50)' },
   { action: ['SpinUntil'], require: ['Target'], targetPattern: 'SPIN_UNTIL', message: 'needs Target = a spinUntil condition (scatters=2, win, line:9x3 ...); Text = max spins (optional)' },
-  { action: ['Replay'], require: ['Target', 'Text'], message: 'needs Target = game mode (base, draw ...) and Text = event ID or event@amount (42, 42@0.10)' },
+  { action: ['Replay'], require: ['Target', 'Text'], textPattern: '^\\s*\\d+\\s*(@\\s*[\\d.]+)?\\s*$', message: 'needs Target = game mode (base, draw ...) and Text = a stored event ID or event@amount (42, 42@0.10) - not a condition like scatters=4' },
   { action: ['SpinUntil'], when: { Target: 'cover:' }, gameHasRules: true, message: 'cover:N needs the game\'s rows in the Paytable sheet (see winRules[])' },
+  { action: ['SpinUntil'], when: { Target: 'symbols' }, gameHasRules: true, message: 'SpinUntil symbols needs the game\'s Paytable + GameRules sheets (see winRules[]) - add them for a new game first' },
+  { assert: ['symbolsSeen'], gameHasRules: true, message: 'symbolsSeen needs the game\'s Paytable + GameRules sheets (see winRules[]) - add them for a new game first' },
   { assert: ['winRules'], message: 'winRules checks the rounds played in the same step (Spin, SpinMany, SpinUntil, BuyBonus, Replay); full checks need the game in winRules[] (Paytable + GameRules sheets)' },
 ];
 

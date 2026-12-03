@@ -36,6 +36,8 @@ export interface GameRules {
   leftToRight: boolean;
   /** key that plays a feature on while it waits for the player (Last Man Standing: Space = FIRE) */
   continueKey?: string;
+  /** symbol codes the board may show that are not in the Paytable and are not scatter / wild (blank, multiplier ...) */
+  otherSymbols?: string[];
 }
 
 export interface WinLine {
@@ -65,6 +67,8 @@ export interface RoundRecord {
   boards: number;
   /** first board, reels separated by " / " (top to bottom inside a reel) */
   board: string;
+  /** every symbol code on any board of this round (unique) */
+  symbols: string[];
   scatters: number;
   anticipation: string;
   events: string;
@@ -118,6 +122,7 @@ export function checkRound(body: any, rules: GameRules | undefined, info: { step
     multiplier: bet ? NUM(payout / bet) : 0,
     boards: reveals.length,
     board: reveals.length ? boardText(firstBoard) : '',
+    symbols: [...new Set(reveals.flatMap((e) => (Array.isArray(e.board) ? e.board : []).flat().map((c: { name?: string }) => c?.name).filter((s: unknown): s is string => typeof s === 'string' && s !== '')))],
     scatters: sc && reveals.length ? countScatters(firstBoard) : 0,
     anticipation: Array.isArray(reveals[0]?.anticipation) ? reveals[0].anticipation.join('') : '',
     events: [...new Set(state.map((e) => e.type).filter(Boolean))].join(', '),
@@ -268,11 +273,26 @@ export function roundMatches(cond: string, r: RoundRecord): boolean {
   if (P('anticipation')) return /[1-9]/.test(r.anticipation);
   if ((m = P('line'))) return r.lines.some((l) => (m![1] === '*' || l.symbol.toLowerCase() === m![1].toLowerCase()) && l.kind === Number(m![2]));
   if ((m = P('multiplier'))) return cmp(r.multiplier, m[2], Number(m[3]));
-  throw new Error(`SpinUntil: unknown condition "${cond}" - use scatters>=3, scatters=2, win, nowin, trigger, anticipation, line:9x3, line:*x5, multiplier>=10, cover:3`);
+  throw new Error(`SpinUntil: unknown condition "${cond}" - use scatters>=3, scatters=2, win, nowin, trigger, anticipation, line:9x3, line:*x5, multiplier>=10, cover:3, symbols`);
 }
 
 function cmp(a: number, op: string, b: number): boolean {
   return { '=': a === b, '!=': a !== b, '<': a < b, '>': a > b, '<=': a <= b, '>=': a >= b }[op] ?? false;
+}
+
+/** Every symbol code the game's boards may show: Paytable symbols + scatter + wilds + GameRules OtherSymbols. */
+export function expectedSymbols(rules: GameRules): string[] {
+  return [...new Set([...rules.paytable.keys(), ...(rules.scatter ? [rules.scatter] : []), ...rules.wilds, ...(rules.otherSymbols ?? [])])];
+}
+
+/**
+ * Symbol coverage of a case (SpinUntil symbols / Assert symbolsSeen): which expected codes the server's boards
+ * showed, which are still missing, and codes the game's rules do not know (possible game bug).
+ */
+export function symbolCoverage(rules: GameRules, rounds: RoundRecord[]): { expected: string[]; seen: string[]; missing: string[]; unknown: string[] } {
+  const expected = expectedSymbols(rules);
+  const seen = [...new Set(rounds.flatMap((r) => r.symbols ?? []))];
+  return { expected, seen, missing: expected.filter((s) => !seen.includes(s)), unknown: seen.filter((s) => !expected.includes(s)) };
 }
 
 /** Symbols of the paytable that have not yet been seen paying `kind` in a row (for cover:N). */

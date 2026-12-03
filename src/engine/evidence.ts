@@ -3,7 +3,8 @@ import path from 'node:path';
 import type { Page, TestInfo } from '@playwright/test';
 import type { RoundRecord } from '../core/RoundCheck';
 
-export type StepStatus = 'PASS' | 'FAIL' | 'SKIPPED';
+/** RETEST = could not be decided in this run (e.g. a rare symbol did not land): not a failure, re-run or check by hand. */
+export type StepStatus = 'PASS' | 'FAIL' | 'SKIPPED' | 'RETEST';
 
 export interface StepResult {
   runId: string;

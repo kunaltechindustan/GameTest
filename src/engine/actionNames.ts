@@ -68,4 +68,5 @@ export const SPIN_UNTIL_PATTERNS: Record<string, string> = {
   line: String.raw`^line:\s*([^x\s]+|\*)\s*x\s*(\d+)$`,
   multiplier: String.raw`^(multiplier|x)\s*(<=|>=|!=|=|<|>)\s*([\d.]+)$`,
   cover: String.raw`^cover:\s*(\d+)$`,
+  symbols: String.raw`^(all\s*)?symbols$`,
 };

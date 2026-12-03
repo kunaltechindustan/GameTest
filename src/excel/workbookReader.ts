@@ -128,7 +128,7 @@ export function readWorkbook(file: string): Workbook {
       problems.push(`${where}: PlayWindow needs a Target of ${PLAY_WINDOW_MODES.join(', ')} (got "${s.target || s.text}")`);
     if (/^spinmany$/i.test(s.action ?? '') && !(Number(s.text) >= 1)) problems.push(`${where}: SpinMany needs Text = how many spins (e.g. 50)`);
     if (/^spinuntil$/i.test(s.action ?? '') && s.target && !Object.values(SPIN_UNTIL_PATTERNS).some((p) => new RegExp(p, 'i').test(s.target.trim())))
-      problems.push(`${where}: SpinUntil condition "${s.target}" is not known (use scatters>=3, scatters=2, win, nowin, trigger, anticipation, line:9x3, line:*x5, multiplier>=10, cover:3)`);
+      problems.push(`${where}: SpinUntil condition "${s.target}" is not known (use scatters>=3, scatters=2, win, nowin, trigger, anticipation, line:9x3, line:*x5, multiplier>=10, cover:3, symbols)`);
     if (/^spinuntil$/i.test(s.action ?? '') && !s.target) problems.push(`${where}: SpinUntil needs a Target condition (scatters>=3, scatters=2, win, nowin, trigger, line:9x3, cover:3 ...)`);
     if (/^spinuntil$/i.test(s.action ?? '') && s.text && !(Number(s.text) >= 1)) problems.push(`${where}: SpinUntil Text = most spins to try (a number, default 200)`);
     if (/^replay$/i.test(s.action ?? '') && (!s.target || !/^\d+\s*(@\s*[\d.]+)?$/.test(s.text.trim())))
@@ -186,6 +186,7 @@ export const GAME_RULES = [
   ['MaxWinX', '20000', 'A round never pays more than this x bet'],
   ['LeftToRight', '1', '1 = line wins start on reel 1 and run left to right without gaps'],
   ['ContinueKey', 'Space', 'Key that plays a feature on while it waits for the player and shows no button GameTest can find (Last Man Standing: Space = FIRE in the draw)'],
+  ['OtherSymbols', '', 'Symbol codes the board may show that are not in the Paytable and are not scatter / wild (blank, multiplier ...), comma separated; used by SpinUntil symbols / Assert symbolsSeen'],
 ] as const;
 
 function readRules(pay: { row: number; data: Raw }[], gr: { row: number; data: Raw }[], games: GameRow[], problems: string[]): Map<string, GameRules> {
@@ -261,6 +262,9 @@ function readRules(pay: { row: number; data: Raw }[], gr: { row: number; data: R
         else if (rule === 'triggerscatters') r.triggerScatters = n;
         else if (rule === 'anticipationafter') r.anticipationAfter = n;
         else r.maxWinX = n;
+        break;
+      case 'othersymbols':
+        r.otherSymbols = list(v);
         break;
       case 'continuekey':
         r.continueKey = v || undefined;

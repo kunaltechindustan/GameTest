@@ -5,6 +5,7 @@ import type { BrowserRow, GameRow, StepRow, TestCaseRow, Workbook } from '../exc
 import { dispatch, trackRounds, type RunContext } from './actionDispatcher';
 import type { GameRules } from '../core/RoundCheck';
 import { Evidence, runId, type StepResult } from './evidence';
+import { isRetest } from './retest';
 import { describePlayWindow, playWindowState, viewportInfo } from './playWindow';
 
 /** One enabled BrowserConfig row = one Playwright project. Game screen size is chosen by steps (HtmlSelect | Screen). */
@@ -72,6 +73,7 @@ export async function runCase(page: Page, target: RunTarget, runCase: RunCase, t
   const ctx: RunContext = { page, target, game: runCase.game, evidence, rules: runCase.rules, rounds: [], vars: { screen: DEFAULT_SCREEN } };
   if (runCase.rules) evidence.saveRules(runCase.game.gameId, runCase.rules);
   const failures: string[] = [];
+  const retests: string[] = [];
   let stopped = false;
   let playWindow = '-';
   let viewport = '';
@@ -109,10 +111,16 @@ export async function runCase(page: Page, target: RunTarget, runCase: RunCase, t
     try {
       actual = (await test.step(title, () => dispatch(step, ctx))) ?? '';
     } catch (e) {
-      status = 'FAIL';
       error = e instanceof Error ? e.message.split('\n').slice(0, 6).join(' ') : String(e);
-      failures.push(`${step.testCaseId} step ${step.stepId} (${step.action}, Excel row ${step.row}): ${error}`);
-      if (step.onFail === 'Stop') stopped = true;
+      if (isRetest(e)) {
+        // not decided in this run (rare symbol not seen ...): yellow, not a failure; the next steps still run
+        status = 'RETEST';
+        retests.push(`step ${step.stepId}: ${error}`);
+      } else {
+        status = 'FAIL';
+        failures.push(`${step.testCaseId} step ${step.stepId} (${step.action}, Excel row ${step.row}): ${error}`);
+        if (step.onFail === 'Stop') stopped = true;
+      }
     }
 
     // rounds the game played during this step (also after a failure, e.g. autoplay still running)
@@ -133,6 +141,9 @@ export async function runCase(page: Page, target: RunTarget, runCase: RunCase, t
   }
 
   evidence.save();
+  // RETEST shows in the Playwright report next to the test (the test itself passes unless a step failed)
+  for (const r of retests) testInfo.annotations.push({ type: 'RETEST - re-run or manual observation needed', description: r.slice(0, 400) });
+  if (retests.length) console.log(`  RETEST ${runCase.testCase.testCaseId} [${target.projectName}] (not a failure - re-run or check by hand): ${retests[0].slice(0, 220)}`);
   if (failures.length) throw new Error(`${failures.length} step(s) failed:\n${failures.join('\n')}`);
   return evidence.steps;
 }

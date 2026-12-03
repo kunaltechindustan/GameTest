@@ -4,7 +4,7 @@ import ExcelJS from 'exceljs';
 import type { StepResult } from '../engine/evidence';
 
 const HEADER_FILL: ExcelJS.Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF245A81' } };
-const STATUS_FILL: Record<string, string> = { PASS: 'FFD9F2D9', FAIL: 'FFF8D7D7', SKIPPED: 'FFEDEDED' };
+const STATUS_FILL: Record<string, string> = { PASS: 'FFD9F2D9', FAIL: 'FFF8D7D7', SKIPPED: 'FFEDEDED', RETEST: 'FFFFE699' };
 
 function styleHeader(ws: ExcelJS.Worksheet) {
   ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -50,6 +50,8 @@ export async function writeResults(runDir: string): Promise<string | undefined> 
   for (const { steps: s } of byKey.values()) {
     if (!s.length) continue;
     const fail = s.filter((x) => x.status === 'FAIL');
+    const retest = s.filter((x) => x.status === 'RETEST');
+    const caseStatus = fail.length ? 'FAIL' : retest.length ? 'RETEST' : 'PASS';
     const row = summary.addRow({
       browser: s[0].browserInstanceId,
       type: s[0].browserType,
@@ -58,7 +60,7 @@ export async function writeResults(runDir: string): Promise<string | undefined> 
       viewport: [...new Set(s.map((x) => x.viewport).filter(Boolean))].join(', '),
       tc: s[0].testCaseId,
       title: s[0].title,
-      status: fail.length ? 'FAIL' : 'PASS',
+      status: caseStatus,
       pass: s.filter((x) => x.status === 'PASS').length,
       fail: fail.length,
       skip: s.filter((x) => x.status === 'SKIPPED').length,
@@ -69,9 +71,9 @@ export async function writeResults(runDir: string): Promise<string | undefined> 
         const bad = rs.filter((r) => r.status === 'FAIL').length;
         return `${rs.length} (${rs.filter((r) => r.payout > 0).length} won${bad ? `, ${bad} FAIL` : ''})`;
       })(),
-      err: fail[0] ? `Step ${fail[0].stepId}: ${fail[0].error}` : '',
+      err: fail[0] ? `Step ${fail[0].stepId}: ${fail[0].error}` : retest[0] ? `Step ${retest[0].stepId}: ${retest[0].error}` : '',
     });
-    row.getCell('status').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: STATUS_FILL[fail.length ? 'FAIL' : 'PASS'] } };
+    row.getCell('status').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: STATUS_FILL[caseStatus] } };
   }
   summary.autoFilter = { from: 'A1', to: 'N1' };
 
@@ -134,6 +136,7 @@ function writeRounds(wb: ExcelJS.Workbook, runDir: string, tests: StepResult[][]
     { header: 'Mode', key: 'mode', width: 10 },
     { header: 'Bet', key: 'bet', width: 8 },
     { header: 'Board (reel 1 / reel 2 / ...)', key: 'board', width: 46 },
+    { header: 'Symbols', key: 'symbols', width: 30 },
     { header: 'Boards', key: 'boards', width: 7 },
     { header: 'Scatters', key: 'scatters', width: 8 },
     { header: 'Anticipation', key: 'anticipation', width: 12 },
@@ -160,6 +163,7 @@ function writeRounds(wb: ExcelJS.Workbook, runDir: string, tests: StepResult[][]
       mode: r.mode,
       bet: r.bet,
       board: r.board,
+      symbols: (r.symbols ?? []).join(' '),
       boards: r.boards,
       scatters: r.scatters,
       anticipation: r.anticipation,
@@ -177,7 +181,7 @@ function writeRounds(wb: ExcelJS.Workbook, runDir: string, tests: StepResult[][]
     row.getCell('status').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: STATUS_FILL[r.status] } };
     if (r.screenshot) row.getCell('shot').value = { text: path.relative(runDir, r.screenshot), hyperlink: path.relative(runDir, r.screenshot) };
   }
-  ws.autoFilter = { from: 'A1', to: 'V1' };
+  ws.autoFilter = { from: 'A1', to: 'W1' };
 
   // ---- Coverage: one row per game x symbol x N-in-a-row
   const cov = wb.addWorksheet('Coverage');

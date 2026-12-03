@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 import { env } from '../../config/env';
 import { ControlPanel, type ButtonKey } from '../components/ControlPanel';
 import { centre } from '../core/PixiProbe';
-import { checkRound, missingCoverage, roundMatches, type GameRules, type RoundRecord } from '../core/RoundCheck';
+import { checkRound, missingCoverage, roundMatches, symbolCoverage, type GameRules, type RoundRecord } from '../core/RoundCheck';
+import { RetestError } from './retest';
 import type { GameRow, StepRow } from '../excel/schema';
 import { openFromGamesList, openWithBalance, type StudioGame } from './gameLauncher';
 import { runAssert } from './assertions';
@@ -25,6 +26,8 @@ export interface RunContext {
   vars: {
     /** How many /wallet/play calls of the open game were already turned into rounds. */
     playsSeen?: number;
+    /** SpinUntil symbols: screenshot every round that shows a symbol for the first time. */
+    symbolShots?: boolean;
     /** WIN shown on the game after a round, by betID (read by Spin / SpinMany / SpinUntil). */
     screenWins?: Map<string, number>;
     /** Last Spin: balance before, amount bet, cost multiplier and payout (currency units). */
@@ -155,6 +158,7 @@ export async function trackRounds(ctx: RunContext, step: StepRow, opts: { screen
     if (!play.body?.round) continue;
     const betId = String(play.body.round.betID ?? '');
     const seenBefore = new Set(ctx.rounds.flatMap((r) => r.lines.map((l) => `${l.symbol}x${l.kind}`)));
+    const symbolsBefore = new Set(ctx.rounds.flatMap((r) => r.symbols ?? []));
     const rec = checkRound(play.body, ctx.rules, {
       stepId: step.stepId,
       n: ctx.rounds.length + 1,
@@ -164,8 +168,13 @@ export async function trackRounds(ctx: RunContext, step: StepRow, opts: { screen
     ctx.rounds.push(rec);
     out.push(rec);
     const newPattern = rec.lines.some((l) => !seenBefore.has(`${l.symbol}x${l.kind}`));
-    if (opts.screenshot && (rec.status === 'FAIL' || newPattern))
-      rec.screenshot = await ctx.evidence.screenshot(ctx.page, `${String(step.stepId).padStart(2, '0')}-round-${rec.n}-${rec.status === 'FAIL' ? 'FAILED' : rec.lines.map((l) => `${l.kind}x${l.symbol}`).join('_').slice(0, 40)}.png`);
+    // SpinUntil symbols: a picture of every board that shows a symbol for the first time (artwork check by hand)
+    const newSymbols = ctx.vars.symbolShots ? rec.symbols.filter((s) => !symbolsBefore.has(s)) : [];
+    if (opts.screenshot && (rec.status === 'FAIL' || newPattern || newSymbols.length))
+      rec.screenshot = await ctx.evidence.screenshot(
+        ctx.page,
+        `${String(step.stepId).padStart(2, '0')}-round-${rec.n}-${rec.status === 'FAIL' ? 'FAILED' : newPattern ? rec.lines.map((l) => `${l.kind}x${l.symbol}`).join('_').slice(0, 40) : `symbols-${newSymbols.join('_')}`.slice(0, 48)}.png`,
+      );
   }
   return out;
 }
@@ -298,20 +307,36 @@ export async function dispatch(step: StepRow, ctx: RunContext): Promise<string> 
     }
     case 'spinuntil': {
       const cond = step.target.trim();
-      const max = step.text ? number(step.text, 'SpinUntil') : 200;
       const cover = cond.match(/^cover:\s*(\d+)$/i);
+      const symbols = /^(all\s*)?symbols$/i.test(cond);
+      const max = step.text ? number(step.text, 'SpinUntil') : symbols ? 60 : 200;
       if (cover && !ctx.rules) throw new Error('SpinUntil cover:N needs the game in the Paytable sheet');
-      const done = (r: RoundRecord) => (cover ? missingCoverage(ctx.rules!, ctx.rounds, Number(cover[1])).length === 0 : roundMatches(cond, r));
+      if (symbols && !ctx.rules) throw new Error('SpinUntil symbols needs the game\'s Paytable + GameRules sheets (they list the symbols to expect)');
+      if (symbols) ctx.vars.symbolShots = true;
+      const symbolsLeft = () => symbolCoverage(ctx.rules!, ctx.rounds).missing;
+      const done = (r: RoundRecord) => (cover ? missingCoverage(ctx.rules!, ctx.rounds, Number(cover[1])).length === 0 : symbols ? symbolsLeft().length === 0 : roundMatches(cond, r));
       const mine: RoundRecord[] = [];
       let hit: RoundRecord | undefined;
-      // a condition already met by an earlier round of this case (cover:N) needs no spin
-      if (cover && missingCoverage(ctx.rules!, ctx.rounds, Number(cover[1])).length === 0) hit = ctx.rounds.at(-1);
-      while (!hit && mine.length < max) {
+      // a condition already met by an earlier round of this case (cover:N, symbols) needs no spin
+      if ((cover && missingCoverage(ctx.rules!, ctx.rounds, Number(cover[1])).length === 0) || (symbols && ctx.rounds.length && !symbolsLeft().length)) hit = ctx.rounds.at(-1);
+      // symbols: max counts every round of the case, so a second SpinUntil symbols row does not start over
+      while (!hit && (symbols ? ctx.rounds.length : mine.length) < max) {
         const { rec } = await spinOnce(ctx, step);
         mine.push(rec);
         if (done(rec)) hit = rec;
       }
       note = roundsNote(mine);
+      if (symbols) {
+        const cov = symbolCoverage(ctx.rules!, ctx.rounds);
+        if (cov.unknown.length) throw new Error(`the server sent symbol code(s) the game's Paytable / GameRules do not know: ${cov.unknown.join(', ')} - possible game bug (or add them to GameRules OtherSymbols); ${note}`);
+        if (mine.some((r) => r.status === 'FAIL')) throw new Error(note);
+        if (!hit)
+          throw new RetestError(
+            `RETEST: ${cov.seen.length} of ${cov.expected.length} symbols seen in ${ctx.rounds.length} spin(s); not seen: ${cov.missing.join(', ')} - rare symbols did not land. Re-run the case, or check them by hand (manual observation needed); ${note}`,
+          );
+        note = `all ${cov.expected.length} symbols seen in ${ctx.rounds.length} spin(s) (${cov.seen.join(' ')}); artwork: manual visual check - board screenshots in the Rounds sheet; ${note}`;
+        break;
+      }
       if (!hit) {
         const left = cover ? ` - still not seen: ${missingCoverage(ctx.rules!, ctx.rounds, Number(cover[1])).map((s) => `${s}x${cover[1]}`).join(', ')}` : '';
         throw new Error(`"${cond}" did not happen in ${max} spins${left}; ${note}`);

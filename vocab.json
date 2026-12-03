@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "generatedAt": "2026-12-02T09:16:56.758Z",
+  "generatedAt": "2026-12-03T07:23:52.011Z",
   "generatedBy": "GameTest scripts/export-vocab.cjs",
   "actions": [
     {
@@ -446,6 +446,12 @@
         ">0",
         "1.30"
       ]
+    },
+    {
+      "name": "symbolsSeen",
+      "description": "Every symbol of the game (Paytable + scatter + wilds + GameRules OtherSymbols) appeared on a server board in this case. Missing ones = RETEST (yellow: re-run or check by hand, not a failure); a code the rules do not know = FAIL",
+      "valueKind": "empty",
+      "examples": []
     }
   ],
   "enums": {
@@ -522,7 +528,8 @@
       "anticipation",
       "line:9x3",
       "multiplier>=10",
-      "cover:3"
+      "cover:3",
+      "symbols"
     ],
     "winRules": [
       "",
@@ -539,7 +546,8 @@
       "AnticipationAfter",
       "MaxWinX",
       "LeftToRight",
-      "ContinueKey"
+      "ContinueKey",
+      "OtherSymbols"
     ]
   },
   "screens": {
@@ -738,7 +746,8 @@
       "require": [
         "Text"
       ],
-      "message": "needs Text = number of spins"
+      "textPattern": "^\\s*[1-9]\\d*\\s*$",
+      "message": "needs Text = number of spins (e.g. 50)"
     },
     {
       "action": [
@@ -747,7 +756,7 @@
       "require": [
         "Target"
       ],
-      "targetPattern": "(?:^scatters?\\s*(<=|>=|!=|=|<|>)\\s*(\\d+)$)|(?:^win$)|(?:^no\\s*win$)|(?:^trigger(ed)?$)|(?:^anticipation$)|(?:^line:\\s*([^x\\s]+|\\*)\\s*x\\s*(\\d+)$)|(?:^(multiplier|x)\\s*(<=|>=|!=|=|<|>)\\s*([\\d.]+)$)|(?:^cover:\\s*(\\d+)$)",
+      "targetPattern": "(?:^scatters?\\s*(<=|>=|!=|=|<|>)\\s*(\\d+)$)|(?:^win$)|(?:^no\\s*win$)|(?:^trigger(ed)?$)|(?:^anticipation$)|(?:^line:\\s*([^x\\s]+|\\*)\\s*x\\s*(\\d+)$)|(?:^(multiplier|x)\\s*(<=|>=|!=|=|<|>)\\s*([\\d.]+)$)|(?:^cover:\\s*(\\d+)$)|(?:^(all\\s*)?symbols$)",
       "message": "needs Target = a spinUntil condition (scatters=2, win, line:9x3 ...); Text = max spins (optional)"
     },
     {
@@ -758,7 +767,8 @@
         "Target",
         "Text"
       ],
-      "message": "needs Target = game mode (base, draw ...) and Text = event ID or event@amount (42, 42@0.10)"
+      "textPattern": "^\\s*\\d+\\s*(@\\s*[\\d.]+)?\\s*$",
+      "message": "needs Target = game mode (base, draw ...) and Text = a stored event ID or event@amount (42, 42@0.10) - not a condition like scatters=4"
     },
     {
       "action": [
@@ -769,6 +779,23 @@
       },
       "gameHasRules": true,
       "message": "cover:N needs the game's rows in the Paytable sheet (see winRules[])"
+    },
+    {
+      "action": [
+        "SpinUntil"
+      ],
+      "when": {
+        "Target": "symbols"
+      },
+      "gameHasRules": true,
+      "message": "SpinUntil symbols needs the game's Paytable + GameRules sheets (see winRules[]) - add them for a new game first"
+    },
+    {
+      "assert": [
+        "symbolsSeen"
+      ],
+      "gameHasRules": true,
+      "message": "symbolsSeen needs the game's Paytable + GameRules sheets (see winRules[]) - add them for a new game first"
     },
     {
       "assert": [
@@ -785,7 +812,8 @@
     "anticipation": "^anticipation$",
     "line": "^line:\\s*([^x\\s]+|\\*)\\s*x\\s*(\\d+)$",
     "multiplier": "^(multiplier|x)\\s*(<=|>=|!=|=|<|>)\\s*([\\d.]+)$",
-    "cover": "^cover:\\s*(\\d+)$"
+    "cover": "^cover:\\s*(\\d+)$",
+    "symbols": "^(all\\s*)?symbols$"
   },
   "spinUntil": [
     {
@@ -815,6 +843,10 @@
     {
       "name": "cover:3",
       "description": "Until every Paytable symbol has paid 3 in a row (in this test case)"
+    },
+    {
+      "name": "symbols",
+      "description": "Until every symbol of the game has landed on a board (Text = max spins, default 60); not all seen = RETEST, not FAIL. Boards with a new symbol get a screenshot (artwork check by hand)"
     }
   ],
   "gameRules": [
@@ -872,6 +904,11 @@
       "name": "ContinueKey",
       "example": "Space",
       "description": "Key that plays a feature on while it waits for the player and shows no button GameTest can find (Last Man Standing: Space = FIRE in the draw)"
+    },
+    {
+      "name": "OtherSymbols",
+      "example": "",
+      "description": "Symbol codes the board may show that are not in the Paytable and are not scatter / wild (blank, multiplier ...), comma separated; used by SpinUntil symbols / Assert symbolsSeen"
     }
   ],
   "columns": [
@@ -2839,5 +2876,5 @@
       ]
     }
   ],
-  "contentHash": "dd097a48cd4c575f"
+  "contentHash": "4d4992b4e1b36102"
 }
