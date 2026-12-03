@@ -38,6 +38,7 @@ export const env = {
   currency: get('Currency', 'CURRENCY', 'USD'),
   language: get('Language', 'LANGUAGE', 'en'),
 
+  /** test cases at the same time inside ONE browser (ParallelBrowsers in the Settings sheet runs browsers side by side: scripts/run-suite.cjs) */
   workers: Math.max(1, num('Workers', 'WORKERS', 1)),
   retries: Math.max(0, num('Retries', 'RETRIES', 0)),
   testTimeoutMs: num('TestTimeoutMin', 'TEST_TIMEOUT_MIN', 15) * 60_000,

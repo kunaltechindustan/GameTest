@@ -6,7 +6,7 @@
 import { test } from '@playwright/test';
 import { env } from '../../config/env';
 import { createContext, finishContext } from '../../src/engine/contextManager';
-import { buildRunPlan, runCase } from '../../src/engine/masterEngine';
+import { buildRunPlan, isParallelRun, parallelRisk, runCase, skipForParallel } from '../../src/engine/masterEngine';
 
 const plan = buildRunPlan();
 
@@ -17,6 +17,9 @@ for (const c of plan.cases) {
     if (c.testCase.estimatedMin > 0) test.setTimeout(Math.max(env.testTimeoutMs, c.testCase.estimatedMin * 1.5 * 60_000));
     const target = plan.targets.find((t) => t.projectName === testInfo.project.name);
     if (!target) throw new Error(`No browser/resolution in the workbook for project ${testInfo.project.name}`);
+    // parallel run: cases that may fail only because games run at the same time are skipped, with the reason
+    const risk = isParallelRun() ? parallelRisk(c) : '';
+    if (risk) test.skip(true, skipForParallel(target, c, testInfo, risk));
     const context = await createContext(browser, target, testInfo);
     let failed = false;
     try {

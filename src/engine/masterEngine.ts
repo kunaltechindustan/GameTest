@@ -37,15 +37,17 @@ const list = (v?: string) => (v ?? '').split(',').map((s) => s.trim()).filter(Bo
  * Reads the workbook and builds what to run: every enabled browser, and every enabled
  * test case with its enabled steps in StepID order.
  * Optional one-run filters: CASES=SR_001,SR_003  TAGS=smoke  BROWSER_IDS=CHROME_01
+ * BROWSER_TYPES=msedge,chrome runs the BrowserConfig rows of these types even when Enabled = 0 (per-game run.yaml)
  */
 export function buildRunPlan(file = workbookPath): RunPlan {
   const workbook = readWorkbook(file);
   const onlyCases = list(process.env.CASES);
   const onlyTags = list(process.env.TAGS);
   const onlyBrowsers = list(process.env.BROWSER_IDS);
+  const byType = list(process.env.BROWSER_TYPES).map((t) => t.toLowerCase());
 
   const targets = workbook.browsers
-    .filter((b) => b.enabled && (!onlyBrowsers.length || onlyBrowsers.includes(b.browserInstanceId)))
+    .filter((b) => (byType.length ? byType.includes(b.browserType.toLowerCase()) : b.enabled) && (!onlyBrowsers.length || onlyBrowsers.includes(b.browserInstanceId)))
     .map((browser) => ({ projectName: browser.browserInstanceId, browser }));
 
   const cases = workbook.testCases
@@ -61,6 +63,53 @@ export function buildRunPlan(file = workbookPath): RunPlan {
     .filter((c) => c.steps.length);
 
   return { workbook, targets, cases };
+}
+
+/** True when games run at the same time: browsers side by side (run-suite --parallel) or Settings Workers > 1. */
+export const isParallelRun = () => process.env.PARALLEL_RUN === '1' || env.workers > 1;
+
+/**
+ * Why a case should not run in a parallel run, or '' when it is safe. Balance checks (balanceDelta,
+ * serverBalance, BALANCE) read the one demo wallet every game shares, so another game's bets and wins
+ * would make them fail although the game is fine. TestCases tag "serial" forces the same for any case.
+ */
+export function parallelRisk(c: RunCase): string {
+  if (c.testCase.tags.some((t) => /^(serial|no-?parallel)$/i.test(t))) return 'tagged serial';
+  const s = c.steps.find((st) => /^(balancedelta|serverbalance|balance)$/i.test(st.assert.trim()));
+  return s ? `step ${s.stepId} checks the balance (Assert ${s.assert}); all games share one demo wallet` : '';
+}
+
+/** Records a case that was not run because the run is parallel: one SKIPPED row per step, with the reason. */
+export function skipForParallel(target: RunTarget, c: RunCase, testInfo: TestInfo, why: string): string {
+  const evidence = new Evidence(testInfo, target.projectName, c.testCase.testCaseId);
+  const reason = `Skipped: parallel execution may fail (${why}) - run it with --no-parallel (Settings ParallelBrowsers = 0, Workers = 1)`;
+  for (const step of c.steps)
+    evidence.record({
+      runId: runId(),
+      browserInstanceId: target.browser.browserInstanceId,
+      browserType: target.browser.browserType,
+      screen: '',
+      playWindow: '-',
+      viewport: '',
+      testCaseId: step.testCaseId,
+      title: c.testCase.title,
+      gameId: c.game.gameId,
+      stepId: step.stepId,
+      excelRow: step.row,
+      action: step.action,
+      target: step.target,
+      assert: step.assert,
+      expected: step.value,
+      description: step.description,
+      executedAt: new Date().toISOString(),
+      status: 'SKIPPED',
+      actual: '',
+      error: reason,
+      durationMs: 0,
+      screenshot: '',
+    });
+  evidence.save();
+  return reason;
 }
 
 /**

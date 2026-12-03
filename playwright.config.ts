@@ -17,6 +17,8 @@ if (!process.env.RUN_ID) {
   process.env.RUN_ID = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
 }
 const runFolder = `results/${process.env.RUN_ID}`;
+// ParallelBrowsers: run-suite starts one Playwright run per browser in the same run folder - keep their reports apart
+const part = process.env.SUITE_PART ? `-${process.env.SUITE_PART}` : '';
 
 const plan = buildRunPlan();
 
@@ -36,8 +38,8 @@ export default defineConfig({
   forbidOnly: env.isCI,
   timeout: env.testTimeoutMs,
   expect: { timeout: env.actionTimeoutMs },
-  reporter: [['list'], ['html', { open: 'never', outputFolder: `${runFolder}/html-report` }]],
-  outputDir: `${runFolder}/playwright-artifacts`,
+  reporter: [['list'], ['html', { open: 'never', outputFolder: `${runFolder}/html-report${part}` }]],
+  outputDir: `${runFolder}/playwright-artifacts${part}`,
   use: {
     baseURL: env.studioUrl,
     actionTimeout: env.actionTimeoutMs,

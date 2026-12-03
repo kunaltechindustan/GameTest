@@ -51,7 +51,7 @@ export async function writeResults(runDir: string): Promise<string | undefined> 
     if (!s.length) continue;
     const fail = s.filter((x) => x.status === 'FAIL');
     const retest = s.filter((x) => x.status === 'RETEST');
-    const caseStatus = fail.length ? 'FAIL' : retest.length ? 'RETEST' : 'PASS';
+    const caseStatus = fail.length ? 'FAIL' : retest.length ? 'RETEST' : s.every((x) => x.status === 'SKIPPED') ? 'SKIPPED' : 'PASS';
     const row = summary.addRow({
       browser: s[0].browserInstanceId,
       type: s[0].browserType,
@@ -71,7 +71,7 @@ export async function writeResults(runDir: string): Promise<string | undefined> 
         const bad = rs.filter((r) => r.status === 'FAIL').length;
         return `${rs.length} (${rs.filter((r) => r.payout > 0).length} won${bad ? `, ${bad} FAIL` : ''})`;
       })(),
-      err: fail[0] ? `Step ${fail[0].stepId}: ${fail[0].error}` : retest[0] ? `Step ${retest[0].stepId}: ${retest[0].error}` : '',
+      err: fail[0] ? `Step ${fail[0].stepId}: ${fail[0].error}` : retest[0] ? `Step ${retest[0].stepId}: ${retest[0].error}` : s.every((x) => x.status === 'SKIPPED') ? s[0].error : '',
     });
     row.getCell('status').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: STATUS_FILL[caseStatus] } };
   }
