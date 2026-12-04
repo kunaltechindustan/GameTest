@@ -4,9 +4,10 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import { readXlsxSync } from '../src/excel/xlsxSync';
 
-dotenv.config({ path: path.resolve(__dirname, '..', '.env'), quiet: true });
 
-const root = path.resolve(__dirname, '..');
+// GAMETEST_ROOT: the tester package folder (results, .auth); otherwise this project folder
+const root = path.resolve(process.env.GAMETEST_ROOT?.trim() || path.resolve(__dirname, '..'));
+dotenv.config({ path: path.join(root, '.env'), quiet: true });
 
 
 export const workbookPath = path.resolve(process.env.WORKBOOK?.trim() || path.join(root, 'test-data', 'GameAutomation.xlsx'));

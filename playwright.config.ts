@@ -4,6 +4,7 @@
  * Screen menu) and the Settings sheet (window size, workers, retries, timeouts, trace, video).
  * Run: npm test  (or npm run excel:headed to watch)
  */
+import path from 'node:path';
 import { defineConfig, type Project } from '@playwright/test';
 import { env, recordMode } from './config/env';
 import { browserUse } from './src/engine/browserManager';
@@ -16,7 +17,7 @@ if (!process.env.RUN_ID) {
   const p = (n: number) => String(n).padStart(2, '0');
   process.env.RUN_ID = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
 }
-const runFolder = `results/${process.env.RUN_ID}`;
+const runFolder = process.env.GAMETEST_ROOT?.trim() ? path.resolve(process.env.GAMETEST_ROOT.trim(), 'results', process.env.RUN_ID) : `results/${process.env.RUN_ID}`;
 // ParallelBrowsers: run-suite starts one Playwright run per browser in the same run folder - keep their reports apart
 const part = process.env.SUITE_PART ? `-${process.env.SUITE_PART}` : '';
 

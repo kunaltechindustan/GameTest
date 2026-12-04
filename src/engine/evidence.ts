@@ -37,7 +37,8 @@ export interface StepResult {
   rounds?: RoundRecord[];
 }
 
-export const resultsRoot = () => path.resolve(__dirname, '..', '..', 'results');
+/** results folder of this project, or of the tester package (GAMETEST_ROOT). */
+export const resultsRoot = () => (process.env.GAMETEST_ROOT?.trim() ? path.resolve(process.env.GAMETEST_ROOT.trim(), 'results') : path.resolve(__dirname, '..', '..', 'results'));
 export const runId = () => process.env.RUN_ID ?? 'local';
 export const runDir = () => path.join(resultsRoot(), runId());
 

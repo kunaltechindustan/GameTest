@@ -43,7 +43,8 @@ if (value('cases')) env.CASES = value('cases');
 if (value('browsers')) env.BROWSER_IDS = value('browsers');
 if (value('tags')) env.TAGS = value('tags');
 
-const pw = ['playwright', 'test'];
+// Playwright's own CLI, run by this same node.exe (works in the tester package, which has no npx)
+const pw = [require.resolve('@playwright/test/cli'), 'test'];
 if (args.includes('--headed')) pw.push('--headed');
 // --repeat 3: run every selected case 3 times (random pattern checks: different rounds each time)
 if (value('repeat')) pw.push(`--repeat-each=${Number(value('repeat'))}`);
@@ -83,7 +84,7 @@ async function browserPlan() {
 (async () => {
   const { parallel, ids } = args.includes('--list') ? { parallel: false, ids: [] } : await browserPlan();
   if (!parallel || ids.length < 2) {
-    const r = spawnSync('npx', pw, { stdio: 'inherit', env, shell: true, cwd });
+    const r = spawnSync(process.execPath, pw, { stdio: 'inherit', env, cwd });
     process.exit(r.status ?? 1);
   }
   // one Playwright run per browser, all at the same time, same run folder (Results.xlsx holds every browser)
@@ -94,7 +95,7 @@ async function browserPlan() {
     ids.map(
       (id) =>
         new Promise((resolve) => {
-          const child = spawn('npx', pw, { stdio: ['ignore', 'pipe', 'pipe'], env: { ...env, BROWSER_IDS: id, SUITE_PART: id, PARALLEL_RUN: '1' }, shell: true, cwd });
+          const child = spawn(process.execPath, pw, { stdio: ['ignore', 'pipe', 'pipe'], env: { ...env, BROWSER_IDS: id, SUITE_PART: id, PARALLEL_RUN: '1' }, cwd });
           const tag = (chunk) => chunk.toString().split(/\r?\n/).filter((l) => l.trim()).map((l) => `[${id}] ${l}`).join('\n');
           child.stdout.on('data', (d) => console.log(tag(d)));
           child.stderr.on('data', (d) => console.error(tag(d)));
@@ -103,8 +104,9 @@ async function browserPlan() {
     ),
   );
   // every test saves its results as it ends, so the browser run that finishes last writes Results.xlsx with all browsers
-  console.log(`Results.xlsx (all browsers): results\\${env.RUN_ID}\\Results.xlsx`);
-  console.log(`HTML reports: results\\${env.RUN_ID}\\html-report-<browser>`);
+  const out = path.join(env.GAMETEST_ROOT || '', 'results', env.RUN_ID);
+  console.log(`Results.xlsx (all browsers): ${path.join(out, 'Results.xlsx')}`);
+  console.log(`HTML reports: ${path.join(out, 'html-report-<browser>')}`);
   process.exit(codes.some((c) => c !== 0) ? 1 : 0);
 })().catch((e) => {
   console.error(e.message);
