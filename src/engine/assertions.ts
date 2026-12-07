@@ -126,7 +126,7 @@ async function check(step: StepRow, ctx: RunContext): Promise<Check> {
       const key = BUTTON_KEYS.find((k) => k.toLowerCase() === step.target.trim().toLowerCase());
       if (!key) throw new Error(`Assert state needs Target = ${BUTTON_KEYS.join(' | ')}`);
       const b = await panel.button(key);
-      const actual = b ? `${key} = ${b.texture}` : `${key} not shown/clickable`;
+      const actual = b ? `${key} = ${b.texture || 'shape'}${b.state ? ` (${b.state})` : ''}` : `${key} not shown/clickable`;
       const want = value.toLowerCase();
       if (want === 'visible') return { pass: !!b, actual };
       if (want === 'hidden') return { pass: !b, actual };

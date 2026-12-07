@@ -6,7 +6,7 @@ const SCREENS = ['Desktop', 'Laptop', 'Popout L', 'Popout S'];
 const PLAY_WINDOW = ['Fullscreen', 'Normal', 'Sidebar', 'NoSidebar'];
 
 const ACTIONS = [
-  ['OpenGame', 'Opens the game from the Games sheet (Games list > Play Game, or direct link)', '', 'OpenGame'],
+  ['OpenGame', 'Opens the game from the Games sheet (Games list > Play Game, or direct link). Text = demo balance for this case (e.g. 100 for low-balance cases; opens by direct link)', '(Text) balance', 'OpenGame | Text 100'],
   ['HtmlSelect', 'Studio page: opens a menu/dropdown (Target) and picks the option in Text. Use it to choose the game Screen', 'Target, Text', 'HtmlSelect | Screen | Text Laptop | Assert screen | Value Laptop'],
   ['HtmlClick', 'Studio page: clicks a button / link / menu item by its visible name', 'Target', 'HtmlClick | Replay'],
   ['HtmlFill', 'Studio page: types Text into an input', 'Target, Text', 'HtmlFill | Search games | Text Sol'],
@@ -91,6 +91,7 @@ const SPIN_UNTIL = [
   ['line:9x3', 'A win of 3 x symbol 9 in a row;  line:*x5 = any 5 in a row'],
   ['multiplier>=10', 'A round paying at least 10 x bet'],
   ['cover:3', 'Until every Paytable symbol has paid 3 in a row (in this test case)'],
+  ['zero balance', 'Until the balance is $0.00 (bet = balance, e.g. OpenGame Text 100 + SelectBet 100). After a win the game is opened again with the OpenGame balance and the same bet. Text = tries (default 3); never $0.00 = RETEST, not FAIL'],
   ['symbols', 'Until every symbol of the game has landed on a board (Text = max spins, default 60); not all seen = RETEST, not FAIL. Boards with a new symbol get a screenshot (artwork check by hand)'],
 ];
 

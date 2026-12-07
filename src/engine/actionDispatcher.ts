@@ -38,6 +38,10 @@ export interface RunContext {
     screen: string;
     /** Set when the last HTML / PlayWindow step made the studio load the game again. */
     gameReloaded?: boolean;
+    /** OpenGame Text: the demo balance this case opened the game with (SpinUntil zero balance opens it again with it). */
+    openBalance?: number;
+    /** Last SelectBet amount (chosen again after the game is opened again). */
+    lastBet?: number;
   };
 }
 
@@ -206,6 +210,60 @@ const roundsNote = (rs: RoundRecord[]) => {
   return `${rs.length} round(s), ${wins.length} won (paid ${paid}), ${fails.length ? `${fails.length} broke a rule: round ${fails[0].n}: ${fails[0].problems[0]}` : 'all match the win rules'}`;
 };
 
+/** Opens the game: with a chosen demo balance (direct link), or as the Games sheet says. */
+async function openGame(ctx: RunContext, balance?: number): Promise<string> {
+  const { page } = ctx;
+  const game = { name: ctx.game.gameName, slug: ctx.game.slug };
+  // ContinueKey also finishes a feature left open by an earlier run (the game resumes it on open)
+  const open = { continueKey: ctx.rules?.continueKey };
+  const direct = balance !== undefined || ctx.game.launchMode === 'DirectLink';
+  ctx.studio = direct ? await openWithBalance(page, game, balance ?? ctx.game.startBalance, open) : await openFromGamesList(page, game, open);
+  ctx.vars.playsSeen = 0;
+  let note = `${ctx.game.gameName} opened (${balance !== undefined ? `demo balance ${balance}` : ctx.game.launchMode})`;
+  // Settings > PlayWindowDefault (Fullscreen loads the game once more inside the studio)
+  const fit = await fullscreenFits(page, ctx.vars.screen);
+  if (env.playWindowDefault === 'Fullscreen' || (env.playWindowDefault === 'Auto' && fit.fits)) {
+    await setPlayWindow(page, 'Fullscreen');
+    await settleGame(ctx);
+    note += `, play window Fullscreen${fit.fits ? '' : ` (${fit.why})`}`;
+  } else if (env.playWindowDefault === 'Auto') {
+    note += `, play window Normal (${fit.why})`;
+  }
+  return note;
+}
+
+/**
+ * SpinUntil zero balance: spin once; a win leaves money, so open the game again with the same demo balance
+ * (OpenGame Text), pick the same bet and spin again - up to Text tries (default 3). Never reached = RETEST.
+ */
+async function spinToZero(ctx: RunContext, step: StepRow): Promise<string> {
+  const tries = step.text ? number(step.text, 'SpinUntil tries') : 3;
+  const start = ctx.vars.openBalance;
+  const mine: RoundRecord[] = [];
+  let left = NaN;
+  for (let t = 1; t <= tries; t++) {
+    if (t > 1) {
+      if (start === undefined) break; // nothing to refill with
+      await openGame(ctx, start);
+      if (ctx.vars.lastBet !== undefined) await need(ctx).panel.selectBet(ctx.vars.lastBet);
+    }
+    const { rec } = await spinOnce(ctx, step);
+    mine.push(rec);
+    left = await need(ctx).panel.balance();
+    if (left < 0.005) {
+      const note = `balance $0.00 on try ${t} of ${tries}${t > 1 ? ` (the game was opened again with ${start} after each win)` : ''}; ${roundsNote(mine)}`;
+      if (mine.some((r) => r.status === 'FAIL')) throw new Error(note);
+      return note;
+    }
+  }
+  if (mine.some((r) => r.status === 'FAIL')) throw new Error(roundsNote(mine));
+  throw new RetestError(
+    start === undefined
+      ? `RETEST: the spin won (balance ${left}) and the game cannot be refilled - give OpenGame a demo balance in Text (e.g. 100) so the case can try again; ${roundsNote(mine)}`
+      : `RETEST: every spin won in ${mine.length} tr${mine.length === 1 ? 'y' : 'ies'} (opened again with ${start} each time), so the balance never reached $0.00 - re-run the case; ${roundsNote(mine)}`,
+  );
+}
+
 /** Runs one MainSheet row: the action, then its Assert (if any). Returns a short "actual" note for the results. */
 export async function dispatch(step: StepRow, ctx: RunContext): Promise<string> {
   const { page } = ctx;
@@ -215,21 +273,9 @@ export async function dispatch(step: StepRow, ctx: RunContext): Promise<string> 
 
   switch (step.action.toLowerCase()) {
     case 'opengame': {
-      const game = { name: ctx.game.gameName, slug: ctx.game.slug };
-      // ContinueKey also finishes a feature left open by an earlier run (the game resumes it on open)
-      const open = { continueKey: ctx.rules?.continueKey };
-      ctx.studio = ctx.game.launchMode === 'DirectLink' ? await openWithBalance(page, game, ctx.game.startBalance, open) : await openFromGamesList(page, game, open);
-      ctx.vars.playsSeen = 0;
-      note = `${ctx.game.gameName} opened (${ctx.game.launchMode})`;
-      // Settings > PlayWindowDefault (Fullscreen loads the game once more inside the studio)
-      const fit = await fullscreenFits(page, ctx.vars.screen);
-      if (env.playWindowDefault === 'Fullscreen' || (env.playWindowDefault === 'Auto' && fit.fits)) {
-        await setPlayWindow(page, 'Fullscreen');
-        await settleGame(ctx);
-        note += `, play window Fullscreen${fit.fits ? '' : ` (${fit.why})`}`;
-      } else if (env.playWindowDefault === 'Auto') {
-        note += `, play window Normal (${fit.why})`;
-      }
+      // Text = demo balance for this case (e.g. 100 for low-balance cases); empty = the Games sheet's LaunchMode / StartBalance
+      ctx.vars.openBalance = step.text.trim() ? number(step.text, 'OpenGame balance') : undefined;
+      note = await openGame(ctx, ctx.vars.openBalance);
       break;
     }
     case 'mouseclick': {
@@ -307,6 +353,10 @@ export async function dispatch(step: StepRow, ctx: RunContext): Promise<string> 
     }
     case 'spinuntil': {
       const cond = step.target.trim();
+      if (/^(zero\s*balance|balance\s*=?\s*\$?0(\.0+)?)$/i.test(cond)) {
+        note = await spinToZero(ctx, step);
+        break;
+      }
       const cover = cond.match(/^cover:\s*(\d+)$/i);
       const symbols = /^(all\s*)?symbols$/i.test(cond);
       const max = step.text ? number(step.text, 'SpinUntil') : symbols ? 60 : 200;
@@ -428,7 +478,8 @@ export async function dispatch(step: StepRow, ctx: RunContext): Promise<string> 
       break;
     }
     case 'selectbet':
-      await need(ctx).panel.selectBet(number(input, 'SelectBet'));
+      ctx.vars.lastBet = number(input, 'SelectBet');
+      await need(ctx).panel.selectBet(ctx.vars.lastBet);
       break;
     case 'setturbo':
       await need(ctx).panel.setTurbo(number(input, 'SetTurbo'));

@@ -69,4 +69,6 @@ export const SPIN_UNTIL_PATTERNS: Record<string, string> = {
   multiplier: String.raw`^(multiplier|x)\s*(<=|>=|!=|=|<|>)\s*([\d.]+)$`,
   cover: String.raw`^cover:\s*(\d+)$`,
   symbols: String.raw`^(all\s*)?symbols$`,
+  // spin (opening the game again with OpenGame's demo balance after a win) until the balance is $0.00
+  zerobalance: String.raw`^(zero\s*balance|balance\s*=?\s*\$?0(\.0+)?)$`,
 };

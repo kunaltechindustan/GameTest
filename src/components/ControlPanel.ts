@@ -38,6 +38,9 @@ export interface BonusCard {
 
 const STATES = ['normal', 'hover', 'press', 'pressed', 'disabled', 'down', 'over'];
 
+/** The game's message when the balance cannot pay the bet (Stake Engine spells it "Insufficent Balance"). */
+export const LOW_BALANCE = /insuf+ic?i?ent\s*(balance|funds)|not enough (balance|funds)|low balance/i;
+
 /** Textures of a game's own "go on" buttons during a bonus (FIRE in the Last Man Standing draw ...). */
 const GO_ON = /^(fire|shoot|start|continue|collect|claim|ok)([_-].*)?$/i;
 
@@ -78,7 +81,11 @@ export class ControlPanel {
     const make = (key: ButtonKey, b: SceneButton | undefined) => {
       if (!b) return;
       const texture = b.tex[0] ?? '';
-      out[key] = { ...b, key, texture, ...splitTexture(texture) };
+      const split = splitTexture(texture);
+      // +/- are plain Graphics (no texture): their only "disabled" sign is the not-allowed cursor
+      if (b.disabled) split.state = 'disabled';
+      else if (!split.state && !texture) split.state = 'normal';
+      out[key] = { ...b, key, texture, ...split };
     };
 
     const sprites = bar.filter((b) => b.label !== 'Graphics' && b.tex.length);
@@ -498,17 +505,20 @@ export class ControlPanel {
   /** "Press anywhere" screens (bonus intro, big win, total win): a full-screen click area with no popup open. */
   private overlayIn(s: Scene): SceneButton | undefined {
     if (this.popupOpen(s.texts)) return undefined;
-    return s.buttons.find((b) => b.w >= s.width * 0.98 && b.h >= s.height * 0.98);
+    return s.buttons.find((b) => !b.disabled && b.w >= s.width * 0.98 && b.h >= s.height * 0.98);
   }
 
   /**
    * Idle = no full-screen overlay and either the spin button is in its normal (or hover) state,
-   * or spin is disabled (e.g. balance < bet) while the other controls are usable again.
+   * or spin is switched off because the balance is too low (cursor "not-allowed" + the game's
+   * "Insufficient balance" message), or spin is hidden while the other controls are usable again.
    */
   async isIdle(scene?: Scene): Promise<boolean> {
     const s = scene ?? (await this.scene());
     if (this.overlayIn(s)) return false;
     const b = await this.buttons(s);
+    // a switched-off spin during a round is not idle; only with the low-balance message it is the resting state
+    if (b.spin?.disabled) return s.texts.some((t) => LOW_BALANCE.test(t.text));
     if (b.spin) return /^spin(_bonus)?$/.test(b.spin.base);
     return !!b.autoplay && !!b.betValue;
   }
@@ -530,7 +540,7 @@ export class ControlPanel {
       } else {
         idleSince = 0;
         // a feature started by the spin (e.g. the Last Man Standing draw) waits for its own button
-        const go = s.buttons.find((b) => b.tex.some((t) => GO_ON.test(t)));
+        const go = s.buttons.find((b) => !b.disabled && b.tex.some((t) => GO_ON.test(t)));
         if (go) await this.clickAt(centre(go));
         else if (this.overlayIn(s)) await this.clickAt({ x: s.width / 2, y: s.height / 2 });
         else if (this.continueKey && !(await this.buttons(s)).spin && Date.now() - lastTap > 2500) {

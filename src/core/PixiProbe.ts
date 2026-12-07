@@ -25,6 +25,8 @@ export interface SceneButton extends Box {
   tex: string[];
   /** Pixi label, e.g. "Graphics" for invisible hit areas. */
   label: string;
+  /** Shown but not clickable right now (cursor "not-allowed"), e.g. spin when the balance is below the bet. */
+  disabled?: boolean;
 }
 
 export interface Scene {
@@ -109,6 +111,8 @@ export class PixiProbe {
         if (typeof o.text === 'string' && o.text.trim()) texts.push({ text: o.text.trim(), ...box(o), clip: clipOf(o) });
         const interactive = o.eventMode === 'static' || o.eventMode === 'dynamic';
         if (interactive && o.cursor === 'pointer') buttons.push({ tex: textures(o), label: String(o.label ?? ''), ...box(o) });
+        // a button the game switched off (e.g. spin at low balance) keeps its place, with cursor "not-allowed"
+        else if (interactive && o.cursor === 'not-allowed') buttons.push({ tex: textures(o), label: String(o.label ?? ''), ...box(o), disabled: true });
         for (const c of o.children ?? []) walk(c);
       };
       walk(app.stage);

@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.1",
-  "generatedAt": "2026-12-03T11:02:14.976Z",
+  "generatedAt": "2026-12-07T06:37:49.029Z",
   "generatedBy": "GameTest scripts/export-vocab.cjs",
   "actions": [
     {
       "name": "OpenGame",
-      "description": "Opens the game from the Games sheet (Games list > Play Game, or direct link)",
-      "needs": "",
-      "example": "OpenGame"
+      "description": "Opens the game from the Games sheet (Games list > Play Game, or direct link). Text = demo balance for this case (e.g. 100 for low-balance cases; opens by direct link)",
+      "needs": "(Text) balance",
+      "example": "OpenGame | Text 100"
     },
     {
       "name": "HtmlSelect",
@@ -529,6 +529,7 @@
       "line:9x3",
       "multiplier>=10",
       "cover:3",
+      "zero balance",
       "symbols"
     ],
     "winRules": [
@@ -756,7 +757,7 @@
       "require": [
         "Target"
       ],
-      "targetPattern": "(?:^scatters?\\s*(<=|>=|!=|=|<|>)\\s*(\\d+)$)|(?:^win$)|(?:^no\\s*win$)|(?:^trigger(ed)?$)|(?:^anticipation$)|(?:^line:\\s*([^x\\s]+|\\*)\\s*x\\s*(\\d+)$)|(?:^(multiplier|x)\\s*(<=|>=|!=|=|<|>)\\s*([\\d.]+)$)|(?:^cover:\\s*(\\d+)$)|(?:^(all\\s*)?symbols$)",
+      "targetPattern": "(?:^scatters?\\s*(<=|>=|!=|=|<|>)\\s*(\\d+)$)|(?:^win$)|(?:^no\\s*win$)|(?:^trigger(ed)?$)|(?:^anticipation$)|(?:^line:\\s*([^x\\s]+|\\*)\\s*x\\s*(\\d+)$)|(?:^(multiplier|x)\\s*(<=|>=|!=|=|<|>)\\s*([\\d.]+)$)|(?:^cover:\\s*(\\d+)$)|(?:^(all\\s*)?symbols$)|(?:^(zero\\s*balance|balance\\s*=?\\s*\\$?0(\\.0+)?)$)",
       "message": "needs Target = a spinUntil condition (scatters=2, win, line:9x3 ...); Text = max spins (optional)"
     },
     {
@@ -813,7 +814,8 @@
     "line": "^line:\\s*([^x\\s]+|\\*)\\s*x\\s*(\\d+)$",
     "multiplier": "^(multiplier|x)\\s*(<=|>=|!=|=|<|>)\\s*([\\d.]+)$",
     "cover": "^cover:\\s*(\\d+)$",
-    "symbols": "^(all\\s*)?symbols$"
+    "symbols": "^(all\\s*)?symbols$",
+    "zerobalance": "^(zero\\s*balance|balance\\s*=?\\s*\\$?0(\\.0+)?)$"
   },
   "spinUntil": [
     {
@@ -843,6 +845,10 @@
     {
       "name": "cover:3",
       "description": "Until every Paytable symbol has paid 3 in a row (in this test case)"
+    },
+    {
+      "name": "zero balance",
+      "description": "Until the balance is $0.00 (bet = balance, e.g. OpenGame Text 100 + SelectBet 100). After a win the game is opened again with the OpenGame balance and the same bet. Text = tries (default 3); never $0.00 = RETEST, not FAIL"
     },
     {
       "name": "symbols",
@@ -2876,5 +2882,5 @@
       ]
     }
   ],
-  "contentHash": "4d4992b4e1b36102"
+  "contentHash": "22caa2148ee6f645"
 }
